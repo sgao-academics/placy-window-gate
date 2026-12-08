@@ -43,13 +43,24 @@ Three implementation traps, all of which produced wrong numbers before being fix
    here reproducible, and it verifies element-wise equality only at sigma_b = 0,
    the one regime where equality is definable (the colored term is multiplied by
    zero there, so its value cannot matter).
+4. One state per variable, not one state for all of them.  The reference draws the
+   colored series once per variable, so the calls are independent; reusing a single
+   state makes all five variables share one colored series, which suppresses the
+   intercept response under colored noise by more than an order of magnitude and is
+   not the process the paper describes.
 """
 import json
 import os
+import sys
 
 import numpy as np
 
-import paths
+# Running `python experiments/run_response.py` puts experiments/ on sys.path, not the
+# package root, so `import paths` would fail.  One line keeps the documented
+# invocation working without PYTHONPATH.
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import paths  # noqa: E402
 
 paths.add_import_paths(os.path.dirname(os.path.abspath(__file__)))
 
@@ -84,9 +95,13 @@ def ou_process_dual(n_vars, length, prob_edge, lag, causal_strength,
         ou *= 100
 
     η = np.random.normal(loc=0, scale=σ_g, size=(n_vars, length))
+    # A distinct state per variable.  The reference call passes random_state=None and
+    # therefore gets an independent draw for each of the n_vars calls; reusing one
+    # state for all of them would hand every variable the same colored series, which
+    # is not the reference process.
     η += np.asarray([cn.powerlaw_psd_gaussian(noise_exponent, length,
-                                              random_state=seed + 7)
-                     for _ in range(n_vars)]) * σ_b
+                                              random_state=seed + 7 + i)
+                     for i in range(n_vars)]) * σ_b
 
     for l in range(1, length):
         decay_term = (-np.sign(ou[:, l - 1])

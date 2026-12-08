@@ -30,9 +30,11 @@ check fails.
 
 ```
 paths.py            path resolution, no absolute paths anywhere
-experiments/        the six run drivers and the shared libraries
-  run_selector.py     phase diagram + gate candidates      -> Table I, Table III
-  run_channel.py      channel analysis, four statistics     -> supplement S3
+experiments/        the run drivers and the shared libraries
+  oup_det.py          the reference generator with the colored draw seeded
+  verify_det.py       asserts oup_det == release at sigma_b=0, and determinism
+  run_selector.py     phase diagram + gate candidates      -> Table I, supplement S2/S6
+  run_channel.py      channel analysis, four statistics     -> supplement S4
   run_response.py     per-edge intercept/slope response     -> Fig. 1(c), supp. S3
   run_fpr.py          calibration grid                      -> Fig. 2(a), supp. S4
   run_equiv.py        p-value reimplementation vs reference -> supp. S1
@@ -91,7 +93,8 @@ diagram alone is 16 cells x 12 seeds with a spectral fit on every sliding window
 The order below is the order of the paper's sections.
 
 ```bash
-python experiments/run_selector.py         # phase diagram, Table I and Table III
+python experiments/verify_det.py           # generator: seeded copy vs release
+python experiments/run_selector.py         # phase diagram, Table I
 python analysis/analyze_phase.py           # paired tests and the bootstrap C*
 python analysis/analyze_selector.py        # gate evaluation, Table II
 python experiments/run_channel.py          # four test statistics
@@ -109,9 +112,13 @@ reimplementation reproduces the reference adjacency matrix at a fixed threshold.
 **1. The reference generator is not reproducible with colored noise.** The
 colored component is drawn through a library call that, left at its default, seeds
 itself from operating-system entropy, so a fixed NumPy seed does not fix the
-trajectory. All runs here pass an explicit random state. Element-wise equality with
-the released generator is therefore verified only at `sigma_b = 0`, the one regime
-where equality is definable; there the maximum absolute difference is exactly zero.
+trajectory: two calls at one seed differ by up to 279 in level, and the time-domain
+TNR at `C = 0.2` under colored noise moves between 0.25 and 0.65 across draws.
+Every synthetic number in the paper therefore comes from `experiments/oup_det.py`,
+a line-for-line copy of the reference that passes one explicit state per variable.
+At `sigma_b = 0` the two are bit-identical, which is why every white-noise column
+equals what the released code produces; `experiments/verify_det.py` asserts that,
+plus determinism at `sigma_b > 0`.
 
 **2. The injection must be applied in place, in upper-triangular order.** An edge
 injected later can read a source column that an earlier edge has already modified.

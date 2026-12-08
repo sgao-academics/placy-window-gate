@@ -17,11 +17,14 @@ sigma_g 1.0, window 50, stride 1, 8 seeds per cell.
 """
 import json
 import os
+import sys
 import time
 
 import numpy as np
 
-import paths
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import paths  # noqa: E402
 
 paths.add_import_paths(os.path.dirname(os.path.abspath(__file__)))
 
@@ -105,7 +108,7 @@ def granger_variant(F, variant, max_lags=10, signif=0.05):
 
 
 def main():
-    from data.ou_process import ou_process
+    from oup_det import ou_process_det
     from causal_discovery.granger import granger
 
     N, L, LAG, TAUC, PEDGE, POST, WIN = 5, 5000, 5, 5.0, 0.5, True, 50
@@ -120,9 +123,10 @@ def main():
         for sb in SB:
             for seed in SEEDS:
                 np.random.seed(10000 + seed)
-                d = ou_process(n_vars=N, length=L, prob_edge=PEDGE, lag=LAG,
-                               causal_strength=C, post_causality=POST,
-                               σ_g=1.0, σ_b=sb, tau_c=TAUC, stationary=True)
+                d = ou_process_det(n_vars=N, length=L, prob_edge=PEDGE, lag=LAG,
+                                   causal_strength=C, post_causality=POST,
+                                   σ_g=1.0, σ_b=sb, tau_c=TAUC, stationary=True,
+                                   rng_seed=10000 + seed)
                 proc, truth = d["process"], d["causal_matrix"]
                 f1_raw, tnr_raw = metrics(granger(proc, max_lags=10), truth)
 

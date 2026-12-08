@@ -30,10 +30,13 @@ compared on discrimination even when their p-value scales differ.
 """
 import json
 import os
+import sys
 
 import numpy as np
 
-import paths
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import paths  # noqa: E402
 
 paths.add_import_paths(os.path.dirname(os.path.abspath(__file__)))
 
@@ -69,7 +72,9 @@ def auc_from_p(pm, truth, off):
 
 
 def main():
-    from data.ou_process import ou_process
+    # oup_det = the reference generator with the colored component seeded; see its
+    # docstring.  At sigma_b = 0 the two are bit-identical.
+    from oup_det import ou_process_det
 
     N, L, LAG, TAUC, PEDGE, POST, WIN = 5, 5000, 5, 5.0, 0.5, True, 50
     C_L = [0.0, 0.2, 0.5]
@@ -83,9 +88,10 @@ def main():
         for sb in SB:
             for seed in SEEDS:
                 np.random.seed(10000 + seed)
-                d = ou_process(n_vars=N, length=L, prob_edge=PEDGE, lag=LAG,
-                               causal_strength=C, post_causality=POST,
-                               σ_g=1.0, σ_b=sb, tau_c=TAUC, stationary=True)
+                d = ou_process_det(n_vars=N, length=L, prob_edge=PEDGE, lag=LAG,
+                                   causal_strength=C, post_causality=POST,
+                                   σ_g=1.0, σ_b=sb, tau_c=TAUC, stationary=True,
+                                   rng_seed=10000 + seed)
                 proc, truth = d["process"], d["causal_matrix"]
                 pm_g = granger_pvals(proc, 10)
                 pm_p = placy_pvals(proc, WIN, 1, 10)

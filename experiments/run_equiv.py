@@ -7,10 +7,13 @@ calibration result is not a statement about the reference method.
 Three seeds, colored noise on, so both branches are exercised.
 """
 import os
+import sys
 
 import numpy as np
 
-import paths
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import paths  # noqa: E402
 
 paths.add_import_paths(os.path.dirname(os.path.abspath(__file__)))
 

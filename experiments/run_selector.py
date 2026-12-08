@@ -26,14 +26,24 @@ Candidate gate quantities (none of them uses the truth matrix):
 
 Protocol: N=5, L=5000, lag 5, tau_c 5.0, prob_edge 0.5, post-hoc injection,
 sigma_g 1.0, window 50, stride 1, 12 seeds per cell.
+
+The generator is ``oup_det``, which is the reference ``ou_process`` with the
+colored component seeded explicitly.  The reference calls ``colorednoise`` with
+``random_state=None`` and therefore draws from operating-system entropy, so a
+fixed NumPy seed does not fix the series under ``sigma_b > 0``.  At
+``sigma_b = 0`` the two agree bit for bit (``verify_det.py`` asserts it), so the
+white-noise column is exactly what the released code produces.
 """
 import json
 import os
+import sys
 import time
 
 import numpy as np
 
-import paths
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import paths  # noqa: E402
 
 paths.add_import_paths(os.path.dirname(os.path.abspath(__file__)))
 
@@ -62,7 +72,7 @@ def metrics(pred, true):
 
 
 def main():
-    from data.ou_process import ou_process
+    from oup_det import ou_process_det
     from causal_discovery.granger import granger
     from causal_discovery.placy import PLACy
 
@@ -79,9 +89,10 @@ def main():
         for sb in SB:
             for seed in SEEDS:
                 np.random.seed(10000 + seed)
-                d = ou_process(n_vars=N, length=L, prob_edge=PEDGE, lag=LAG,
-                               causal_strength=C, post_causality=POST,
-                               σ_g=1.0, σ_b=sb, tau_c=TAUC, stationary=True)
+                d = ou_process_det(n_vars=N, length=L, prob_edge=PEDGE, lag=LAG,
+                                   causal_strength=C, post_causality=POST,
+                                   σ_g=1.0, σ_b=sb, tau_c=TAUC, stationary=True,
+                                   rng_seed=10000 + seed)
                 proc, truth = d["process"], d["causal_matrix"]
                 cm_raw = granger(proc, max_lags=10)
                 cm_P = PLACy(proc, max_lags=10, window_length=WIN, stride=1)

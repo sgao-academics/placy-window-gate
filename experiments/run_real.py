@@ -20,10 +20,13 @@ build_rivers.py; see docs/DATA.md for provenance.
 """
 import json
 import os
+import sys
 
 import numpy as np
 
-import paths
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import paths  # noqa: E402
 
 paths.add_import_paths(os.path.dirname(os.path.abspath(__file__)))
 

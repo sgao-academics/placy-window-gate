@@ -59,14 +59,14 @@ for r in rows:
     cells.setdefault((r["C"], r["sb"]), []).append(r)
 
 PRINTED_F1 = {  # Table I of the paper: (C, sb) -> (F1_time, F1_spectral)
-    (0.05, 0.0): (0.673, 0.104), (0.05, 1.0): (0.476, 0.116),
-    (0.10, 0.0): (0.926, 0.093), (0.10, 1.0): (0.548, 0.112),
-    (0.20, 0.0): (0.914, 0.130), (0.20, 1.0): (0.504, 0.215),
-    (0.30, 0.0): (0.919, 0.384), (0.30, 1.0): (0.580, 0.232),
-    (0.40, 0.0): (0.856, 0.838), (0.40, 1.0): (0.505, 0.533),
-    (0.50, 0.0): (0.810, 0.953), (0.50, 1.0): (0.524, 0.618),
-    (0.60, 0.0): (0.801, 0.941), (0.60, 1.0): (0.484, 0.634),
-    (1.00, 0.0): (0.764, 0.740), (1.00, 1.0): (0.465, 0.682),
+    (0.05, 0.0): (0.673, 0.104), (0.05, 1.0): (0.523, 0.217),
+    (0.10, 0.0): (0.926, 0.093), (0.10, 1.0): (0.570, 0.178),
+    (0.20, 0.0): (0.914, 0.130), (0.20, 1.0): (0.554, 0.161),
+    (0.30, 0.0): (0.919, 0.384), (0.30, 1.0): (0.544, 0.375),
+    (0.40, 0.0): (0.856, 0.838), (0.40, 1.0): (0.512, 0.522),
+    (0.50, 0.0): (0.810, 0.953), (0.50, 1.0): (0.494, 0.664),
+    (0.60, 0.0): (0.801, 0.941), (0.60, 1.0): (0.489, 0.653),
+    (1.00, 0.0): (0.764, 0.740), (1.00, 1.0): (0.463, 0.714),
 }
 for (C, sb), (pt, ps) in PRINTED_F1.items():
     s = cells[(C, sb)]
@@ -88,7 +88,7 @@ def zero_crossing(xs, ys):
 
 
 Cs = sorted({r["C"] for r in rows})
-for sb, printed in ((0.0, 0.411), (1.0, 0.393)):
+for sb, printed in ((0.0, 0.411), (1.0, 0.394)):
     ys = []
     for C in Cs:
         s = cells[(C, sb)]
@@ -99,13 +99,13 @@ for sb, printed in ((0.0, 0.411), (1.0, 0.393)):
 ev = J("e4_selector_eval.json")["summary"]
 P, R, O = ev["always_time"], ev["selector"], ev["oracle"]
 Sr, Loo = ev["always_spectral"], ev["loo_thr"]
-check("Table II always_time", P, 0.672, 0.0006)
-check("Table II always_spectral", Sr, 0.458, 0.0006)
-check("Table II gate", R, 0.717, 0.0006)
-check("Table II oracle", O, 0.733, 0.0006)
-check("Table II LOO threshold", Loo, 0.664, 0.0006)
-check("Table II gate - always_time", R - P, 0.045, 0.0006)
-check("Table II oracle - gate", O - R, 0.015, 0.0006)
+check("Table II always_time", P, 0.676, 0.0006)
+check("Table II always_spectral", Sr, 0.479, 0.0006)
+check("Table II gate", R, 0.730, 0.0006)
+check("Table II oracle", O, 0.746, 0.0006)
+check("Table II LOO threshold", Loo, 0.675, 0.0006)
+check("Table II gate - always_time", R - P, 0.054, 0.0006)
+check("Table II oracle - gate", O - R, 0.017, 0.0006)
 
 # per-cell rule replay, independent of the stored summary
 N = 5
@@ -117,23 +117,23 @@ for (C, sb), s in sorted(cells.items()):
     f_t = float(np.mean([r["f1_raw"] for r in s]))
     f_s = float(np.mean([r["f1_P"] for r in s]))
     ok_cells += int(use_s == (f_s > f_t))
-check("Table II cells picking the better branch (of 16)", float(ok_cells), 14.0, 0.0)
+check("Table II cells picking the better branch (of 16)", float(ok_cells), 15.0, 0.0)
 
-PRINTED_DET = {  # Table III of the paper: (C, sb) -> (det_time, det_spectral)
-    (0.05, 0.0): (0.208, 0.021), (0.05, 1.0): (0.708, 0.071),
-    (0.10, 0.0): (0.321, 0.025), (0.10, 1.0): (0.746, 0.071),
-    (0.20, 0.0): (0.329, 0.067), (0.20, 1.0): (0.829, 0.092),
-    (0.30, 0.0): (0.325, 0.125), (0.30, 1.0): (0.692, 0.096),
-    (0.40, 0.0): (0.371, 0.246), (0.40, 1.0): (0.812, 0.142),
-    (0.50, 0.0): (0.408, 0.304), (0.50, 1.0): (0.787, 0.217),
-    (0.60, 0.0): (0.417, 0.312), (0.60, 1.0): (0.867, 0.304),
-    (1.00, 0.0): (0.450, 0.479), (1.00, 1.0): (0.913, 0.450),
+PRINTED_DET = {  # Table S6 of the supplement: (C, sb) -> (det_time, det_spectral)
+    (0.05, 0.0): (0.208, 0.021), (0.05, 1.0): (0.637, 0.088),
+    (0.10, 0.0): (0.321, 0.025), (0.10, 1.0): (0.696, 0.079),
+    (0.20, 0.0): (0.329, 0.067), (0.20, 1.0): (0.721, 0.100),
+    (0.30, 0.0): (0.325, 0.125), (0.30, 1.0): (0.737, 0.158),
+    (0.40, 0.0): (0.371, 0.246), (0.40, 1.0): (0.800, 0.225),
+    (0.50, 0.0): (0.408, 0.304), (0.50, 1.0): (0.838, 0.238),
+    (0.60, 0.0): (0.417, 0.312), (0.60, 1.0): (0.850, 0.279),
+    (1.00, 0.0): (0.450, 0.479), (1.00, 1.0): (0.913, 0.462),
 }
 for (C, sb), (dt, ds) in PRINTED_DET.items():
     s = cells[(C, sb)]
-    check(f"Table III det_time  C={C} sb={sb}",
+    check(f"Table S6 det_time  C={C} sb={sb}",
           float(np.mean([r["det_raw"] for r in s])), dt, 0.0006)
-    check(f"Table III det_spec  C={C} sb={sb}",
+    check(f"Table S6 det_spec  C={C} sb={sb}",
           float(np.mean([r["det_P"] for r in s])), ds, 0.0006)
 
 # ---------------------------------------------------------------- channel response
@@ -148,15 +148,15 @@ check("Sec. IV SNR_a upper end", w[(0.40, 0.0)]["snr_a"], 2.58, 0.006)
 check("Sec. IV SNR_l stays below 0.04 (max over the white-noise grid)",
       max(r["snr_l"] for r in resp if r["sb"] == 0.0), 0.037, 0.0006)
 check("Sec. IV SNR_l, colored grid, maximum (reported in the supplement)",
-      max(r["snr_l"] for r in resp if r["sb"] == 1.0), 0.135, 0.0006)
+      max(r["snr_l"] for r in resp if r["sb"] == 1.0), 0.108, 0.0006)
 ratios_w = [r["snr_a"] / r["snr_l"] for r in resp if r["sb"] == 0.0]
 check("Sec. IV SNR ratio range, white, lower", min(ratios_w), 65.0, 0.6)
 check("Sec. IV SNR ratio range, white, upper", max(ratios_w), 87.0, 0.3)
 ratios_c = [r["snr_a"] / r["snr_l"] for r in resp if r["sb"] == 1.0]
-check("Sec. IV SNR ratio range, colored, lower", min(ratios_c), 4.1, 0.06)
-check("Sec. IV SNR ratio range, colored, upper", max(ratios_c), 7.0, 0.06)
-check("Sec. IV colored da at C=0.05", w[(0.05, 1.0)]["da"], 0.008, 0.0006)
-check("Sec. IV colored da at C=0.4", w[(0.40, 1.0)]["da"], 0.027, 0.0006)
+check("Sec. IV SNR ratio range, colored, lower", min(ratios_c), 34.8, 0.3)
+check("Sec. IV SNR ratio range, colored, upper", max(ratios_c), 103.3, 0.3)
+check("Sec. IV colored da at C=0.05", w[(0.05, 1.0)]["da"], 0.091, 0.0006)
+check("Sec. IV colored da at C=0.4", w[(0.40, 1.0)]["da"], 0.523, 0.0006)
 
 # ---------------------------------------------------------------- calibration
 fpr = J("e5_fpr.json")
@@ -171,16 +171,16 @@ for a, printed in ((0.001, 0.003), (0.01, 0.008), (0.05, 0.055)):
           {0.001: 0.000, 0.01: 0.005, 0.05: 0.033}[a], 0.0006)
     check(f"Sec. V det_time colored alpha={a}",
           st.mean(r[f"det_g_{a}"] for r in s1),
-          {0.001: 0.468, 0.01: 0.588, 0.05: 0.720}[a], 0.0006)
+          {0.001: 0.305, 0.01: 0.4675, 0.05: 0.6225}[a], 0.0006)
     check(f"Sec. V det_spec colored alpha={a}",
           st.mean(r[f"det_p_{a}"] for r in s1),
-          {0.001: 0.003, 0.01: 0.013, 0.05: 0.068}[a], 0.0006)
+          {0.001: 0.005, 0.01: 0.035, 0.05: 0.095}[a], 0.0006)
     print(f"  inflation at alpha={a}: "
           f"{st.mean(r[f'det_g_{a}'] for r in s1) / a:.1f}x "
           f"(non-edge denominator: "
           f"{st.mean(r[f'fpr_g_{a}'] for r in s1) / a:.1f}x)")
 
-# TNR: 0.95 at C=0 to 0.44 at C=0.5 under colored noise; spectral stays 0.85-0.98
+# TNR: 0.95 under white noise, 0.54 -> 0.42 under colored; spectral 0.92-0.98
 tnr = {}
 for C in (0.0, 0.2, 0.5):
     for sb in (0.0, 1.0):
@@ -188,8 +188,8 @@ for C in (0.0, 0.2, 0.5):
         tnr[(C, sb)] = (1 - st.mean(r["fpr_g_0.05"] for r in s),
                         1 - st.mean(r["fpr_p_0.05"] for r in s))
 check("Sec. V TNR time at C=0 colored-noise-free start", tnr[(0.0, 0.0)][0], 0.95, 0.006)
-check("Sec. V TNR time at C=0.5 colored", tnr[(0.5, 1.0)][0], 0.44, 0.006)
-check("Sec. V TNR spectral minimum", min(v[1] for v in tnr.values()), 0.944, 0.0006)
+check("Sec. V TNR time at C=0.5 colored", tnr[(0.5, 1.0)][0], 0.417, 0.006)
+check("Sec. V TNR spectral minimum", min(v[1] for v in tnr.values()), 0.923, 0.0006)
 check("Sec. V TNR spectral maximum", max(v[1] for v in tnr.values()), 0.978, 0.0006)
 
 # ---------------------------------------------------------------- dimension check

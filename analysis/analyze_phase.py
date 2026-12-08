@@ -16,11 +16,14 @@ grid, that is reported as "not located" rather than forced.
 """
 import json
 import os
+import sys
 
 import numpy as np
 from scipy.stats import wilcoxon
 
-import paths
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import paths  # noqa: E402
 
 RES = paths.RESULTS
 LOG = paths.log_path("analyze_phase.log")
@@ -108,7 +111,11 @@ def main():
     with open(os.path.join(RES, "e4_phase_stats.json"), "w", encoding="utf-8") as f:
         json.dump({f"{k[0]}_{k[1]}": v for k, v in table.items()},
                   f, indent=2, ensure_ascii=False)
-    log(f"\nwritten -> {RES}/e4_phase_stats.json")
+    # The figure script shades the crossing; keep the numbers in a file of their own so
+    # the plot cannot drift away from the text.
+    with open(os.path.join(RES, "e4_cstar.json"), "w", encoding="utf-8") as f:
+        json.dump(cis, f, indent=2, ensure_ascii=False)
+    log(f"\nwritten -> {RES}/e4_phase_stats.json and e4_cstar.json")
 
 
 if __name__ == "__main__":
