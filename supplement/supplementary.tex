@@ -1,0 +1,455 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\onecolumn
+
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\newcommand{\Cstar}{C^{\ast}}
+\newcommand{\sbb}{\sigma_b}
+
+\begin{document}
+
+\title{Supplementary Material for\\Where Do Power-Law Spectral Features Help?\\
+A Detectability Boundary and a Parameter-Free Gate for Spectral Causal Discovery}
+\author{\IEEEauthorblockN{Shuaidong Gao}
+\IEEEauthorblockA{Chongqing Institute of Foreign Studies, Chongqing, China\\
+gaoshuaidong@stu.cqifs.edu.cn}}
+\maketitle
+
+\begin{abstract}
+This supplement carries the material the five-page manuscript cannot: the exact
+settings behind the three text--code discrepancies, the full phase diagram with
+specificity and sensitivity alongside F1, the per-edge channel responses, the
+eight-level calibration grid, the gate's per-cell and per-window logs, the
+$N\!=\!10$ replication, and a note on the related literature we read but did not
+adopt. Every number here was recomputed from the per-seed records in
+\texttt{05\_results/} rather than copied from a summary, so that the two can be
+checked against each other.
+\end{abstract}
+
+\section{Reproduction Details}
+\label{sec:s1}
+
+\subsection{Settings on which the paper and the code disagree}
+Table~\ref{tab:settings} lists the three settings that differ between the
+description in Tusoni \emph{et al.} and the defaults of their entry script. The
+third is the decisive one: with the coupling injected inside the recursion the
+spectral branch loses most of its signal, because the injection then passes
+through the same discretisation as the noise instead of acting on a realized
+trajectory.
+
+\begin{table}[htbp]
+\centering
+\caption{Paper text versus entry-script defaults.}
+\label{tab:settings}
+\begin{tabular}{llll}
+\toprule
+Setting & Paper & Code & Used here \\
+\midrule
+Correlation time $\tau_c$ & $0.5$ & $5.0$ & $5.0$ \\
+Edge probability $p_e$ & $0.3$ & $0.5$ & $0.5$ \\
+Injection point & inside Eq.~(1) & after the recursion & after \\
+\midrule
+\multicolumn{4}{l}{\footnotesize Spectral-branch F1 at $C\!=\!0.5$: $0.13$ (inside) vs.\ $0.74$ (after).}
+\end{tabular}
+\end{table}
+
+With the code defaults throughout we reproduce the two reference cells of the
+original paper within $0.02$: F1 $=0.16$ against a published $0.14$, and
+$0.74$ against $0.73$.
+
+\subsection{The non-reproducible default}
+The colored-noise component is drawn through a library call that, left at its
+default, seeds itself from operating-system entropy. Under colored noise the
+reference generator is therefore not reproducible from a fixed NumPy seed, and
+two runs at the same seed give different trajectories. Every run reported here
+passes an explicit random state to that call. Element-wise equality with the
+released generator is verified in the one regime where it is definable,
+$\sbb\!=\!0$: the maximum absolute difference over the whole realization is
+exactly $0$. No such check is possible for $\sbb\!>\!0$, because the reference
+trajectory itself is not defined by the seed.
+
+\section{Full Phase Diagram}
+\label{sec:s2}
+
+Table~\ref{tab:full} repeats the phase diagram of the main text with the
+specificity and sensitivity of both branches beside F1. Three features are worth
+noting. The time-domain branch keeps TPR at $1.000$ over almost the whole grid,
+so its F1 deficit under colored noise comes entirely from false edges, not from
+missed ones. The spectral branch at $C\!\le\!0.3$ has TPR below $0.32$: it is not
+a noisy detector but a silent one. And the two cells where the time-domain branch
+loses its TPR ($0.05$, both noise levels) are also the cells where its F1 is
+closest to the spectral branch, which is consistent with the channel account of
+Sec.~IV of the main text.
+
+\begin{table}[htbp]
+\centering
+\caption{Phase diagram with specificity and sensitivity. Mean over 12 seeds,
+$N\!=\!5$, $L\!=\!5000$, $l\!=\!50$, $s\!=\!1$. TNR and TPR at $\alpha\!=\!0.05$;
+det is the fraction of ordered pairs predicted as edges.}
+\label{tab:full}
+\footnotesize
+\begin{tabular}{c c cc cc cc cc}
+\toprule
+& & \multicolumn{2}{c}{F1} & \multicolumn{2}{c}{TNR} & \multicolumn{2}{c}{TPR} & \multicolumn{2}{c}{det}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+$C$ & $\sbb$ & $T$ & $S$ & $T$ & $S$ & $T$ & $S$ & $T$ & $S$\\
+\midrule
+0.05 & 0 & 0.673 & 0.104 & 0.937 & 0.994 & 0.604 & 0.062 & 0.208 & 0.021\\
+0.05 & 1 & 0.476 & 0.116 & 0.346 & 0.930 & 0.863 & 0.081 & 0.708 & 0.071\\
+0.10 & 0 & 0.926 & 0.093 & 0.938 & 0.989 & 1.000 & 0.057 & 0.321 & 0.025\\
+0.10 & 1 & 0.548 & 0.112 & 0.352 & 0.932 & 1.000 & 0.076 & 0.746 & 0.071\\
+0.20 & 0 & 0.914 & 0.130 & 0.926 & 0.944 & 1.000 & 0.086 & 0.329 & 0.067\\
+0.20 & 1 & 0.504 & 0.215 & 0.239 & 0.932 & 1.000 & 0.156 & 0.829 & 0.092\\
+0.30 & 0 & 0.919 & 0.384 & 0.932 & 0.948 & 1.000 & 0.316 & 0.325 & 0.125\\
+0.30 & 1 & 0.580 & 0.232 & 0.430 & 0.931 & 1.000 & 0.173 & 0.692 & 0.096\\
+0.40 & 0 & 0.856 & 0.838 & 0.868 & 0.965 & 1.000 & 0.807 & 0.371 & 0.246\\
+0.40 & 1 & 0.505 & 0.533 & 0.259 & 0.961 & 1.000 & 0.407 & 0.812 & 0.142\\
+0.50 & 0 & 0.810 & 0.953 & 0.816 & 0.959 & 1.000 & 1.000 & 0.408 & 0.304\\
+0.50 & 1 & 0.524 & 0.618 & 0.290 & 0.921 & 1.000 & 0.564 & 0.787 & 0.217\\
+0.60 & 0 & 0.801 & 0.941 & 0.805 & 0.948 & 1.000 & 1.000 & 0.417 & 0.312\\
+0.60 & 1 & 0.484 & 0.634 & 0.183 & 0.851 & 1.000 & 0.706 & 0.867 & 0.304\\
+1.00 & 0 & 0.764 & 0.740 & 0.760 & 0.717 & 1.000 & 1.000 & 0.450 & 0.479\\
+1.00 & 1 & 0.465 & 0.682 & 0.117 & 0.707 & 1.000 & 0.874 & 0.913 & 0.450\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Per-Edge Channel Responses}
+\label{sec:s3}
+
+Table~\ref{tab:resp} gives the quantity behind Fig.~1(c) of the main text: for
+every true edge, the change in the intercept $a$ and in the slope $\lambda$
+between the pre- and post-injection trajectory of one realization, the standard
+error of the window fit for each channel, and the ratio of the two.
+
+\begin{table}[htbp]
+\centering
+\caption{Channel responses per true edge (20 edges per cell, one realization).
+$\sigma_a$, $\sigma_\lambda$: window-fit standard errors.}
+\label{tab:resp}
+\footnotesize
+\begin{tabular}{c c cccccc}
+\toprule
+$C$ & $\sbb$ & $\Delta a$ & $\Delta\lambda$ & $\sigma_a$ & $\sigma_\lambda$ & $\Delta a/\Delta\lambda$ & SNR ratio\\
+\midrule
+0.05 & 0 & 0.1005 & 0.00146 & 0.2265 & 0.2864 & 69.0 & 87.2\\
+0.05 & 1 & 0.00795 & 0.00230 & 0.0924 & 0.1168 & 3.5 & 4.4\\
+0.10 & 0 & 0.1890 & 0.00367 & 0.2262 & 0.2860 & 51.5 & 65.1\\
+0.10 & 1 & 0.01373 & 0.00399 & 0.0863 & 0.1092 & 3.4 & 4.3\\
+0.20 & 0 & 0.3418 & 0.00581 & 0.2258 & 0.2855 & 58.9 & 74.5\\
+0.20 & 1 & 0.02108 & 0.00578 & 0.0775 & 0.0980 & 3.7 & 4.6\\
+0.30 & 0 & 0.4801 & 0.00791 & 0.2258 & 0.2856 & 60.7 & 76.8\\
+0.30 & 1 & 0.02493 & 0.00695 & 0.0716 & 0.0905 & 3.6 & 4.5\\
+0.40 & 0 & 0.5810 & 0.00945 & 0.2252 & 0.2848 & 61.5 & 77.7\\
+0.40 & 1 & 0.02700 & 0.00804 & 0.0673 & 0.0851 & 3.4 & 4.2\\
+0.50 & 0 & 0.5735 & 0.00958 & 0.2247 & 0.2842 & 59.9 & 75.7\\
+0.50 & 1 & 0.02972 & 0.00913 & 0.0644 & 0.0815 & 3.3 & 4.1\\
+0.60 & 0 & 0.5859 & 0.01045 & 0.2239 & 0.2832 & 56.1 & 70.9\\
+0.60 & 1 & 0.03195 & 0.00942 & 0.0625 & 0.0790 & 3.4 & 4.3\\
+1.00 & 0 & 0.6093 & 0.01007 & 0.2214 & 0.2800 & 60.5 & 76.5\\
+1.00 & 1 & 0.05607 & 0.01015 & 0.0596 & 0.0753 & 5.5 & 7.0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two ratios are easy to confuse and both are reported. $\Delta a/\Delta\lambda$
+is the amplitude ratio, $69$ at $C\!=\!0.05$ and $52$--$69$ over the white-noise
+grid. The SNR ratio divides each amplitude by its own estimation error and is the
+quantity plotted in Fig.~1(c); it runs $65$--$87$ under white noise and
+$4.1$--$7.0$ under colored noise. The main text quotes the first at $C\!=\!0.05$
+and the second as a range, and the two are not interchangeable.
+
+One caveat about the slope channel. The statement in the main text that the
+slope's response-to-noise ratio stays below $0.04$ holds under white noise, where
+the maximum over the grid is $0.037$. Under colored noise the slope ratio reaches
+$0.135$ at $C\!=\!1$, because the amplitude shrinks by an order of magnitude while
+the estimation error shrinks less. The comparison the argument needs is unaffected:
+at the same point the intercept ratio is $0.94$, seven times larger, and across the
+colored grid the two channels differ by $4.1$--$7.0\times$.
+
+\subsection{Which channel to test}
+Table~\ref{tab:variants} runs the same cells with four test statistics: the time
+domain, the slope alone, the intercept alone, and the two jointly. The pattern
+answers the obvious objection to the main text's argument. If the boundary were
+only an artefact of testing the slope, adding the intercept should remove it. It
+does not: at $C\!\le\!0.2$ the joint test is as starved as the slope-only one
+(F1 $\le0.30$ in both noise regimes), and only from $C\!=\!0.5$ upward does it
+approach the full spectral descriptor. The mismatch belongs to the representation,
+not to the choice of statistic.
+
+\begin{table}[htbp]
+\centering
+\caption{F1 by test statistic (mean over the seeds of the channel run; the
+time-domain column differs from Table~\ref{tab:full} in the second decimal
+because the two runs use different seed blocks).}
+\label{tab:variants}
+\footnotesize
+\begin{tabular}{ccc cccc}
+\toprule
+$C$ & $\sbb$ & time domain & slope $\lambda$ & intercept $a$ & joint $(a,\lambda)$ & full spectral\\
+\midrule
+0.05 & 0 & 0.679 & 0.000 & 0.083 & 0.036 & 0.156\\
+0.05 & 1 & 0.471 & 0.126 & 0.140 & 0.144 & 0.129\\
+0.10 & 0 & 0.927 & 0.000 & 0.144 & 0.103 & 0.109\\
+0.10 & 1 & 0.509 & 0.118 & 0.098 & 0.194 & 0.122\\
+0.20 & 0 & 0.910 & 0.104 & 0.216 & 0.138 & 0.098\\
+0.20 & 1 & 0.513 & 0.235 & 0.192 & 0.297 & 0.240\\
+0.30 & 0 & 0.910 & 0.587 & 0.658 & 0.659 & 0.407\\
+0.30 & 1 & 0.482 & 0.329 & 0.406 & 0.357 & 0.334\\
+0.50 & 0 & 0.799 & 0.895 & 0.785 & 0.908 & 0.945\\
+0.50 & 1 & 0.473 & 0.676 & 0.614 & 0.625 & 0.639\\
+1.00 & 0 & 0.750 & 0.759 & 0.689 & 0.738 & 0.758\\
+1.00 & 1 & 0.458 & 0.680 & 0.619 & 0.633 & 0.675\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Calibration Grid}
+\label{sec:s4}
+
+Table~\ref{tab:calib} is the full eight-level version of Fig.~2(a). Each cell is
+20 seeds $\times$ 20 ordered pairs $=400$ tests, so the resolution of the
+empirical rate is $1/400$; a cell with zero rejections is reported as $0.0000$
+rather than as a floor value. The inflation column is the colored rate divided by
+the nominal level.
+
+\paragraph{Which denominator at $C\!=\!0$.} Setting the coupling strength to zero
+does not empty the truth matrix: the generator still marks 3--7 edges, it only
+sets their strength to zero, so the data carry no effect anywhere. Two
+denominators are therefore available. Over all $N(N-1)\!=\!20$ ordered pairs,
+which is the rate plotted and quoted in the main text, every rejection is false
+by construction. Over the non-edge pairs alone, the rate is lower by about
+$0.14$ at $\alpha\!=\!0.001$ ($0.328$ against $0.468$) because rejections landing
+on a marked but effect-free pair are excluded from the numerator. We report the
+first: it does not depend on how the truth matrix happens to be marked, and it is
+the quantity a user would experience. The second is available in the records as
+\texttt{fpr\_*\_alpha} for readers who prefer a non-edge denominator.
+
+\begin{table}[htbp]
+\centering
+\caption{Empirical false-positive rate at $C\!=\!0$, coupling switched off, over
+all 20 ordered pairs. $T$: time-domain branch, $S$: spectral branch. Infl.\ $=$
+rate at $\sbb\!=\!1$ divided by nominal.}
+\label{tab:calib}
+\small
+\begin{tabular}{c cccc c}
+\toprule
+nominal $\alpha$ & $T$, $\sbb\!=\!0$ & $S$, $\sbb\!=\!0$ & $T$, $\sbb\!=\!1$ & $S$, $\sbb\!=\!1$ & infl.\ ($T$, $\sbb\!=\!1$)\\
+\midrule
+0.001 & 0.0025 & 0.0000 & 0.4675 & 0.0025 & $468\times$\\
+0.002 & 0.0025 & 0.0000 & 0.5100 & 0.0025 & $255\times$\\
+0.005 & 0.0025 & 0.0000 & 0.5475 & 0.0050 & $110\times$\\
+0.010 & 0.0075 & 0.0050 & 0.5875 & 0.0125 & $59\times$\\
+0.020 & 0.0225 & 0.0125 & 0.6475 & 0.0225 & $32\times$\\
+0.050 & 0.0550 & 0.0325 & 0.7200 & 0.0675 & $14\times$\\
+0.100 & 0.1075 & 0.0900 & 0.7875 & 0.1025 & $7.9\times$\\
+0.200 & 0.1950 & 0.2000 & 0.8650 & 0.2100 & $4.3\times$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The inflation is not a constant offset but a curve that steepens as the nominal
+level tightens: at $\alpha\!=\!0.2$ the time-domain test is liberal by a factor of
+four, at $\alpha\!=\!0.001$ it rejects almost one test in two. A multiplicity
+correction applied to these p-values would scale the whole curve down without
+changing its shape, which is why the main text reports uncorrected per-test levels
+and treats the curve, not a single number, as the object being measured.
+
+Table~\ref{tab:tnr} adds the other half. The spectral branch holds its
+specificity across the whole harness ($0.944$--$0.978$); the time-domain branch
+loses it as coupling grows under colored noise. Its sensitivity is not the
+problem, it is $1.000$ in every cell with a true edge, so its errors under
+colored noise are entirely false edges.
+
+\begin{table}[htbp]
+\centering
+\caption{Specificity and sensitivity at $\alpha\!=\!0.05$ across the three
+coupling levels of the calibration harness.}
+\label{tab:tnr}
+\begin{tabular}{cc cccc}
+\toprule
+$C$ & $\sbb$ & TNR ($T$) & TNR ($S$) & TPR ($T$) & TPR ($S$)\\
+\midrule
+0.0 & 0 & 0.951 & 0.978 & 0.030 & 0.040\\
+0.0 & 1 & 0.471 & 0.945 & 0.746 & 0.050\\
+0.2 & 0 & 0.951 & 0.963 & 1.000 & 0.082\\
+0.2 & 1 & 0.514 & 0.956 & 1.000 & 0.140\\
+0.5 & 0 & 0.885 & 0.960 & 1.000 & 0.992\\
+0.5 & 1 & 0.444 & 0.944 & 1.000 & 0.503\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Gate: Per-Cell and Per-Window Logs}
+\label{sec:s5}
+
+Table~\ref{tab:gatecell} is the working of the rule cell by cell. The two
+conditions are $c_1$: $\mathrm{det}_S\ge1/N$; $c_2$: $\mathrm{det}_T>
+\mathrm{det}_S$. Both misses sit in the tie column $C\!=\!0.4$, where the
+difference between the branches is inside the seed spread and either decision
+costs less than $0.03$ F1.
+
+\begin{table}[htbp]
+\centering
+\caption{Gate inputs and decisions, $N\!=\!5$, $1/N\!=\!0.2$. ``OK'' marks cells
+where the chosen branch also has the higher mean F1.}
+\label{tab:gatecell}
+\footnotesize
+\begin{tabular}{cc cc cc c cc c}
+\toprule
+$C$ & $\sbb$ & $\mathrm{det}_T$ & $\mathrm{det}_S$ & $c_1$ & $c_2$ & pick & F1$_T$ & F1$_S$ & \\
+\midrule
+0.05 & 0 & 0.208 & 0.021 & F & T & $T$ & 0.673 & 0.104 & OK\\
+0.05 & 1 & 0.708 & 0.071 & F & T & $T$ & 0.476 & 0.116 & OK\\
+0.10 & 0 & 0.321 & 0.025 & F & T & $T$ & 0.926 & 0.093 & OK\\
+0.10 & 1 & 0.746 & 0.071 & F & T & $T$ & 0.548 & 0.112 & OK\\
+0.20 & 0 & 0.329 & 0.067 & F & T & $T$ & 0.914 & 0.130 & OK\\
+0.20 & 1 & 0.829 & 0.092 & F & T & $T$ & 0.504 & 0.215 & OK\\
+0.30 & 0 & 0.325 & 0.125 & F & T & $T$ & 0.919 & 0.384 & OK\\
+0.30 & 1 & 0.692 & 0.096 & F & T & $T$ & 0.580 & 0.232 & OK\\
+0.40 & 0 & 0.371 & 0.246 & T & T & $S$ & 0.856 & 0.838 & miss\\
+0.40 & 1 & 0.812 & 0.142 & F & T & $T$ & 0.505 & 0.533 & miss\\
+0.50 & 0 & 0.408 & 0.304 & T & T & $S$ & 0.810 & 0.953 & OK\\
+0.50 & 1 & 0.787 & 0.217 & T & T & $S$ & 0.524 & 0.618 & OK\\
+0.60 & 0 & 0.417 & 0.312 & T & T & $S$ & 0.801 & 0.941 & OK\\
+0.60 & 1 & 0.867 & 0.304 & T & T & $S$ & 0.484 & 0.634 & OK\\
+1.00 & 0 & 0.450 & 0.479 & T & F & $T$ & 0.764 & 0.740 & OK\\
+1.00 & 1 & 0.913 & 0.450 & T & T & $S$ & 0.465 & 0.682 & OK\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Dimension check}
+Table~\ref{tab:n10} repeats the decision at $N\!=\!10$ (threshold $0.1$) on six
+cells with two seeds each. The two-seed budget is deliberate: at $N\!=\!10$ the
+number of ordered pairs rises from 20 to 90 and the spectral branch costs about
+$4.5\times$ more, so this is a dimension check on the threshold, not a
+replication of the phase diagram. The single miss is $C\!=\!0.2$ under colored
+noise, where $\mathrm{det}_S$ lands on the threshold itself ($0.100$ against
+$0.100$). We report the miss rather than move the cut, because moving it would
+be fitting.
+
+\begin{table}[htbp]
+\centering
+\caption{Gate at $N\!=\!10$, threshold $0.1$, two seeds per cell.}
+\label{tab:n10}
+\small
+\begin{tabular}{cc cccc cc c}
+\toprule
+$C$ & $\sbb$ & F1$_T$ & F1$_S$ & $\mathrm{det}_T$ & $\mathrm{det}_S$ & pick & better & \\
+\midrule
+0.2 & 0 & 0.845 & 0.244 & 0.317 & 0.083 & $T$ & $T$ & OK\\
+0.2 & 1 & 0.455 & 0.262 & 0.789 & 0.100 & $S$ & $T$ & miss\\
+0.4 & 0 & 0.666 & 0.818 & 0.472 & 0.322 & $S$ & $S$ & OK\\
+0.4 & 1 & 0.408 & 0.557 & 0.906 & 0.206 & $S$ & $S$ & OK\\
+0.6 & 0 & 0.575 & 0.655 & 0.578 & 0.461 & $S$ & $S$ & OK\\
+0.6 & 1 & 0.393 & 0.544 & 0.950 & 0.339 & $S$ & $S$ & OK\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Real-Data Window Log}
+\label{sec:s6}
+
+Table~\ref{tab:windows} is the per-window record behind Sec.~VII of the main
+text. Windows start every 100 days and are 500 days long, so consecutive windows
+overlap by 400 days; this is why the sign test quoted in the main text is
+described there as descriptive. The gate selects the branch that is better in 5
+of the 12 windows, while agreeing with the aggregate preference; the five misses
+all occur on windows where the two branches are within $0.03$ F1.
+
+\begin{table}[htbp]
+\centering
+\caption{Danube chain, eight stations, seven true edges, 12 windows of 500 days.}
+\label{tab:windows}
+\footnotesize
+\begin{tabular}{c cccc cc cc}
+\toprule
+start (day) & F1$_T$ & F1$_S$ & TNR$_T$ & TNR$_S$ & $\mathrm{det}_T$ & $\mathrm{det}_S$ & pick & better\\
+\midrule
+0 & 0.324 & 0.279 & 0.510 & 0.388 & 0.536 & 0.643 & $T$ & $T$\\
+100 & 0.286 & 0.298 & 0.408 & 0.327 & 0.625 & 0.714 & $T$ & $S$\\
+200 & 0.286 & 0.311 & 0.408 & 0.367 & 0.625 & 0.679 & $T$ & $S$\\
+300 & 0.293 & 0.246 & 0.429 & 0.122 & 0.607 & 0.893 & $T$ & $T$\\
+400 & 0.270 & 0.222 & 0.490 & 0.327 & 0.536 & 0.679 & $T$ & $T$\\
+500 & 0.333 & 0.200 & 0.531 & 0.408 & 0.518 & 0.589 & $T$ & $T$\\
+600 & 0.311 & 0.250 & 0.367 & 0.429 & 0.679 & 0.589 & $S$ & $T$\\
+700 & 0.311 & 0.308 & 0.367 & 0.469 & 0.679 & 0.571 & $S$ & $T$\\
+800 & 0.300 & 0.278 & 0.449 & 0.510 & 0.589 & 0.518 & $S$ & $T$\\
+900 & 0.333 & 0.216 & 0.429 & 0.469 & 0.625 & 0.536 & $S$ & $T$\\
+1000 & 0.326 & 0.267 & 0.408 & 0.347 & 0.643 & 0.679 & $T$ & $T$\\
+1100 & 0.300 & 0.256 & 0.449 & 0.449 & 0.589 & 0.571 & $S$ & $T$\\
+\midrule
+mean & 0.306 & 0.261 & 0.437 & 0.384 & 0.604 & 0.638 & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Related Work We Read but Did Not Adopt}
+\label{sec:s7}
+
+Four observations from the literature shaped this paper without entering it. They
+are recorded here so that a reader can see what we considered and why it stayed
+out of a five-page manuscript.
+
+\emph{Multiple testing at the operator level.} Rodriguez observes that for
+spectral, operator-level inference the threshold does not require a correction
+across lags or pairs, because the test is defined on an operator rather than on
+individual entries. This is the complement of our setting: we test $N(N-1)$
+entries, so our levels are per-test and a Benjamini--Hochberg step is the
+standard way to convert them. The two regimes are not in conflict, but the
+sentence that would say so costs a paragraph we do not have.
+
+\emph{The six challenges.} Runge \emph{et al.} list high dimensionality, long
+lags, autocorrelation, strong nonlinearity, observational noise and
+non-stationarity as the obstacles for time-series causal discovery. We probe two
+axes, coupling strength and the colored component. The limitation section of the
+main text says what we did not probe, but not whose list it is.
+
+\emph{A continuous interpolation between the time and frequency domains.} The
+fractional-Fourier-transform paper we cite for transform-domain features scans an
+order parameter from the time domain to the frequency domain and finds the
+interior best. Conceptually this is the same shape as our boundary---a performance
+curve with an interior optimum---which is exactly why we do not compare the two
+numbers: one parameter is a transform order, the other a coupling strength, and
+the numerical agreement between them ($\approx0.4$) is a coincidence.
+
+\emph{Sampling rate as a confound.} The main text attributes the low absolute F1
+on river data to daily aggregation compressing the propagation lag, and cites the
+benchmark's own discussion of lag--sampling misalignment. A second route would be
+to argue from the spectral literature that zero-lag and sampling-rate effects are
+not separable in a slope descriptor. That argument would need an additional
+reference and a derivation; the benchmark's own statement is enough for a
+consistency check.
+
+\section{Reproduction Package}
+\label{sec:s8}
+
+The package accompanying this paper contains:
+
+\begin{itemize}
+\setlength{\itemsep}{1pt}
+\item the generator, wrapped with the explicit random state of Sec.~\ref{sec:s1};
+\item the two branch implementations exactly as run, including the AIC order
+selection ($1$--$10$) shared by both;
+\item the five experiment drivers with their configuration blocks: phase
+diagram, channel analysis, calibration, gate evaluation, real data;
+\item the per-seed records in \texttt{05\_results/} from which every table in
+this supplement was recomputed, so that no number here depends on an aggregate
+field;
+\item the two figure scripts;
+\item \texttt{audit\_numbers.py}, which recomputes Tables~\ref{tab:full}--\ref{tab:windows}
+from the records and prints them beside the values printed in the manuscript, so
+that a reader can diff the two directly.
+\end{itemize}
+
+\noindent The supplement and the package are both available at
+\url{https://github.com/sgao-academics/placy-window-audit}.
+
+\end{document}

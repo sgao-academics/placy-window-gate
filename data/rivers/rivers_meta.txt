@@ -1,0 +1,4 @@
+nodes=[1156, 129, 128, 130, 318, 356, 415, 231]
+rivers=['Ödbach'],['Donau'],['Donau'],['Donau'],['Hengersberger Ohe'],['Isar'],['Kollbach'],['Gaißa']
+shape=(8, 1826)
+edges=7

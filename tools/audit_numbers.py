@@ -1,0 +1,246 @@
+"""Recompute every number printed in the paper and diff it against the printed value.
+
+Run from anywhere:
+
+    python tools/audit_numbers.py
+
+Each row is checked as |computed - printed| <= tolerance and labelled PASS or FAIL,
+so a reader can confirm in one screen that the manuscript's numbers come from the
+records in results/ rather than from a summary.
+
+Notes
+-----
+* Everything is recomputed from per-seed rows. The aggregate blocks stored beside
+  them (``det`` in e5_fpr.json, ``summary`` in e4_selector_eval.json) are printed for
+  cross-checking but never used as a source.
+* At C=0 the paper reports the detection rate over all N(N-1) ordered pairs, not the
+  rate over non-edge pairs alone. Both are computed here; see experiments/run_fpr.py
+  for why.
+"""
+import json
+import os
+import statistics as st
+import sys
+
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+import paths  # noqa: E402
+
+RES = paths.RESULTS
+ALPHAS = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2]
+
+rows_out = []
+
+
+def check(label, computed, printed, tol):
+    ok = computed is not None and abs(computed - printed) <= tol
+    rows_out.append((label, computed, printed, tol, ok))
+    return ok
+
+
+def J(name):
+    with open(os.path.join(RES, name), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def L(name):
+    with open(os.path.join(RES, name), encoding="utf-8") as f:
+        return [json.loads(x) for x in f if x.strip()]
+
+
+# ---------------------------------------------------------------- phase diagram
+sel = J("e4_selector.json")
+rows = sel["rows"]
+cells = {}
+for r in rows:
+    cells.setdefault((r["C"], r["sb"]), []).append(r)
+
+PRINTED_F1 = {  # Table I of the paper: (C, sb) -> (F1_time, F1_spectral)
+    (0.05, 0.0): (0.673, 0.104), (0.05, 1.0): (0.476, 0.116),
+    (0.10, 0.0): (0.926, 0.093), (0.10, 1.0): (0.548, 0.112),
+    (0.20, 0.0): (0.914, 0.130), (0.20, 1.0): (0.504, 0.215),
+    (0.30, 0.0): (0.919, 0.384), (0.30, 1.0): (0.580, 0.232),
+    (0.40, 0.0): (0.856, 0.838), (0.40, 1.0): (0.505, 0.533),
+    (0.50, 0.0): (0.810, 0.953), (0.50, 1.0): (0.524, 0.618),
+    (0.60, 0.0): (0.801, 0.941), (0.60, 1.0): (0.484, 0.634),
+    (1.00, 0.0): (0.764, 0.740), (1.00, 1.0): (0.465, 0.682),
+}
+for (C, sb), (pt, ps) in PRINTED_F1.items():
+    s = cells[(C, sb)]
+    check(f"Table I F1_time   C={C} sb={sb}",
+          float(np.mean([r["f1_raw"] for r in s])), pt, 0.0006)
+    check(f"Table I F1_spec   C={C} sb={sb}",
+          float(np.mean([r["f1_P"] for r in s])), ps, 0.0006)
+
+# ---------------------------------------------------------------- crossing point
+ps = J("e4_phase_stats.json")
+
+
+def zero_crossing(xs, ys):
+    for i in range(len(xs) - 1):
+        if ys[i] < 0 <= ys[i + 1]:
+            x0, x1, y0, y1 = xs[i], xs[i + 1], ys[i], ys[i + 1]
+            return x0 + (0 - y0) * (x1 - x0) / (y1 - y0) if y1 != y0 else x0
+    return float("nan")
+
+
+Cs = sorted({r["C"] for r in rows})
+for sb, printed in ((0.0, 0.411), (1.0, 0.393)):
+    ys = []
+    for C in Cs:
+        s = cells[(C, sb)]
+        ys.append(float(np.mean([r["f1_P"] - r["f1_raw"] for r in s])))
+    check(f"C* C value sb={sb}", zero_crossing(Cs, ys), printed, 0.0006)
+
+# ---------------------------------------------------------------- gate summary
+ev = J("e4_selector_eval.json")["summary"]
+P, R, O = ev["always_time"], ev["selector"], ev["oracle"]
+Sr, Loo = ev["always_spectral"], ev["loo_thr"]
+check("Table II always_time", P, 0.672, 0.0006)
+check("Table II always_spectral", Sr, 0.458, 0.0006)
+check("Table II gate", R, 0.717, 0.0006)
+check("Table II oracle", O, 0.733, 0.0006)
+check("Table II LOO threshold", Loo, 0.664, 0.0006)
+check("Table II gate - always_time", R - P, 0.045, 0.0006)
+check("Table II oracle - gate", O - R, 0.015, 0.0006)
+
+# per-cell rule replay, independent of the stored summary
+N = 5
+ok_cells = 0
+for (C, sb), s in sorted(cells.items()):
+    det_t = float(np.mean([r["det_raw"] for r in s]))
+    det_s = float(np.mean([r["det_P"] for r in s]))
+    use_s = det_s >= 1.0 / N and det_t > det_s
+    f_t = float(np.mean([r["f1_raw"] for r in s]))
+    f_s = float(np.mean([r["f1_P"] for r in s]))
+    ok_cells += int(use_s == (f_s > f_t))
+check("Table II cells picking the better branch (of 16)", float(ok_cells), 14.0, 0.0)
+
+PRINTED_DET = {  # Table III of the paper: (C, sb) -> (det_time, det_spectral)
+    (0.05, 0.0): (0.208, 0.021), (0.05, 1.0): (0.708, 0.071),
+    (0.10, 0.0): (0.321, 0.025), (0.10, 1.0): (0.746, 0.071),
+    (0.20, 0.0): (0.329, 0.067), (0.20, 1.0): (0.829, 0.092),
+    (0.30, 0.0): (0.325, 0.125), (0.30, 1.0): (0.692, 0.096),
+    (0.40, 0.0): (0.371, 0.246), (0.40, 1.0): (0.812, 0.142),
+    (0.50, 0.0): (0.408, 0.304), (0.50, 1.0): (0.787, 0.217),
+    (0.60, 0.0): (0.417, 0.312), (0.60, 1.0): (0.867, 0.304),
+    (1.00, 0.0): (0.450, 0.479), (1.00, 1.0): (0.913, 0.450),
+}
+for (C, sb), (dt, ds) in PRINTED_DET.items():
+    s = cells[(C, sb)]
+    check(f"Table III det_time  C={C} sb={sb}",
+          float(np.mean([r["det_raw"] for r in s])), dt, 0.0006)
+    check(f"Table III det_spec  C={C} sb={sb}",
+          float(np.mean([r["det_P"] for r in s])), ds, 0.0006)
+
+# ---------------------------------------------------------------- channel response
+resp = J("e8_response.json")["rows"]
+w = {(r["C"], r["sb"]): r for r in resp}
+check("Sec. IV intercept response at C=0.05", w[(0.05, 0.0)]["da"], 0.100, 0.0006)
+check("Sec. IV slope response at C=0.05", w[(0.05, 0.0)]["dl"], 0.0015, 0.00006)
+check("Sec. IV amplitude ratio at C=0.05",
+      w[(0.05, 0.0)]["da"] / w[(0.05, 0.0)]["dl"], 69.0, 0.6)
+check("Sec. IV SNR_a lower end", w[(0.05, 0.0)]["snr_a"], 0.44, 0.006)
+check("Sec. IV SNR_a upper end", w[(0.40, 0.0)]["snr_a"], 2.58, 0.006)
+check("Sec. IV SNR_l stays below 0.04 (max over the white-noise grid)",
+      max(r["snr_l"] for r in resp if r["sb"] == 0.0), 0.037, 0.0006)
+check("Sec. IV SNR_l, colored grid, maximum (reported in the supplement)",
+      max(r["snr_l"] for r in resp if r["sb"] == 1.0), 0.135, 0.0006)
+ratios_w = [r["snr_a"] / r["snr_l"] for r in resp if r["sb"] == 0.0]
+check("Sec. IV SNR ratio range, white, lower", min(ratios_w), 65.0, 0.6)
+check("Sec. IV SNR ratio range, white, upper", max(ratios_w), 87.0, 0.3)
+ratios_c = [r["snr_a"] / r["snr_l"] for r in resp if r["sb"] == 1.0]
+check("Sec. IV SNR ratio range, colored, lower", min(ratios_c), 4.1, 0.06)
+check("Sec. IV SNR ratio range, colored, upper", max(ratios_c), 7.0, 0.06)
+check("Sec. IV colored da at C=0.05", w[(0.05, 1.0)]["da"], 0.008, 0.0006)
+check("Sec. IV colored da at C=0.4", w[(0.40, 1.0)]["da"], 0.027, 0.0006)
+
+# ---------------------------------------------------------------- calibration
+fpr = J("e5_fpr.json")
+null = [r for r in fpr["rows"] if r["C"] == 0.0]
+for a, printed in ((0.001, 0.003), (0.01, 0.008), (0.05, 0.055)):
+    s0 = [r for r in null if r["sb"] == 0.0]
+    s1 = [r for r in null if r["sb"] == 1.0]
+    check(f"Sec. V det_time white  alpha={a}",
+          st.mean(r[f"det_g_{a}"] for r in s0), printed, 0.0006)
+    check(f"Sec. V det_spec white  alpha={a}",
+          st.mean(r[f"det_p_{a}"] for r in s0),
+          {0.001: 0.000, 0.01: 0.005, 0.05: 0.033}[a], 0.0006)
+    check(f"Sec. V det_time colored alpha={a}",
+          st.mean(r[f"det_g_{a}"] for r in s1),
+          {0.001: 0.468, 0.01: 0.588, 0.05: 0.720}[a], 0.0006)
+    check(f"Sec. V det_spec colored alpha={a}",
+          st.mean(r[f"det_p_{a}"] for r in s1),
+          {0.001: 0.003, 0.01: 0.013, 0.05: 0.068}[a], 0.0006)
+    print(f"  inflation at alpha={a}: "
+          f"{st.mean(r[f'det_g_{a}'] for r in s1) / a:.1f}x "
+          f"(non-edge denominator: "
+          f"{st.mean(r[f'fpr_g_{a}'] for r in s1) / a:.1f}x)")
+
+# TNR: 0.95 at C=0 to 0.44 at C=0.5 under colored noise; spectral stays 0.85-0.98
+tnr = {}
+for C in (0.0, 0.2, 0.5):
+    for sb in (0.0, 1.0):
+        s = [r for r in fpr["rows"] if r["C"] == C and r["sb"] == sb]
+        tnr[(C, sb)] = (1 - st.mean(r["fpr_g_0.05"] for r in s),
+                        1 - st.mean(r["fpr_p_0.05"] for r in s))
+check("Sec. V TNR time at C=0 colored-noise-free start", tnr[(0.0, 0.0)][0], 0.95, 0.006)
+check("Sec. V TNR time at C=0.5 colored", tnr[(0.5, 1.0)][0], 0.44, 0.006)
+check("Sec. V TNR spectral minimum", min(v[1] for v in tnr.values()), 0.944, 0.0006)
+check("Sec. V TNR spectral maximum", max(v[1] for v in tnr.values()), 0.978, 0.0006)
+
+# ---------------------------------------------------------------- dimension check
+n10 = J("e7_nscaling.json")
+by = {}
+for r in n10["rows"]:
+    by.setdefault((r["C"], r["sb"]), []).append(r)
+thr = 1.0 / n10["N"]
+ok10 = 0
+for (C, sb), s in by.items():
+    det_t = float(np.mean([r["det_raw"] for r in s]))
+    det_s = float(np.mean([r["det_P"] for r in s]))
+    use_s = det_s >= thr and det_t > det_s
+    f_t = float(np.mean([r["f1_raw"] for r in s]))
+    f_s = float(np.mean([r["f1_P"] for r in s]))
+    ok10 += int(use_s == (f_s > f_t))
+check("Sec. VI N=10 cells picking the better branch (of 6)", float(ok10), 5.0, 0.0)
+
+# ---------------------------------------------------------------- real data
+real = J("e6_real.json")["rows"]
+f1t = [r["f1_g"] for r in real]
+f1s = [r["f1_p"] for r in real]
+check("Sec. VII real F1 time", float(np.mean(f1t)), 0.306, 0.0006)
+check("Sec. VII real F1 time sd", float(np.std(f1t, ddof=1)), 0.020, 0.0006)
+check("Sec. VII real F1 spectral", float(np.mean(f1s)), 0.261, 0.0006)
+check("Sec. VII real F1 spectral sd", float(np.std(f1s, ddof=1)), 0.036, 0.0006)
+check("Sec. VII windows where spectral wins", float(sum(b > a for a, b in zip(f1t, f1s))),
+      2.0, 0.0)
+check("Sec. VII TNR time", float(np.mean([r["tnr_g"] for r in real])), 0.437, 0.0006)
+check("Sec. VII TNR spectral", float(np.mean([r["tnr_p"] for r in real])), 0.384, 0.0006)
+check("Sec. VII mean det time", float(np.mean([r["det_g"] for r in real])), 0.604, 0.0006)
+check("Sec. VII mean det spectral", float(np.mean([r["det_p"] for r in real])), 0.638, 0.0006)
+
+keep_t = sum(1 for r in real
+             if not (r["det_p"] >= 1 / 8 and r["det_g"] > r["det_p"]))
+check("Sec. VII windows where gate keeps time", float(keep_t), 7.0, 0.0)
+agree = sum(1 for r in real
+            if ("S" if (r["det_p"] >= 1 / 8 and r["det_g"] > r["det_p"]) else "T")
+            == ("S" if r["f1_p"] > r["f1_g"] else "T"))
+check("Sec. VII windows where gate picks the better branch", float(agree), 5.0, 0.0)
+
+# ---------------------------------------------------------------- report
+npass = sum(1 for *_, ok in rows_out if ok)
+print(f"\n{'result':>7}  {'computed':>10} {'printed':>10} {'tol':>8}  check")
+print("-" * 78)
+for label, comp, printed, tol, ok in rows_out:
+    c = f"{comp:.6f}" if isinstance(comp, float) else str(comp)
+    print(f"{'PASS' if ok else 'FAIL':>7}  {c:>10} {printed:>10} {tol:>8}  {label}")
+print("-" * 78)
+print(f"{npass}/{len(rows_out)} checks passed")
+for label, comp, printed, tol, ok in rows_out:
+    if not ok:
+        print(f"  FAILED: {label}: computed={comp!r} printed={printed!r} tol={tol}")
+sys.exit(0 if npass == len(rows_out) else 1)
