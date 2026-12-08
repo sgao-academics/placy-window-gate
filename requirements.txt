@@ -1,4 +1,5 @@
-numpy>=1.24
-scipy>=1.10
-statsmodels>=0.14
-colorednoise>=2.0
+# Versions used for the recorded runs (Python 3.12.13).
+numpy==2.4.3
+scipy==1.17.1
+statsmodels==0.14.6
+colorednoise==2.2.0

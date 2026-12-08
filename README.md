@@ -9,6 +9,11 @@ controlled experiments: where, in terms of coupling strength, the spectral branc
 stops winning; what mechanism puts the boundary there; and whether the branch can
 be chosen at test time from the outputs alone.
 
+**Supplementary material:** [`supplement/supplementary.pdf`](supplement/supplementary.pdf)
+— full phase diagram with specificity and sensitivity, per-edge channel responses,
+the eight-level calibration grid, the gate's per-window log, the N=10 check, and
+notes on the related work that did not fit in the paper.
+
 Everything the paper reports can be recomputed from the records in `results/`:
 
 ```bash
@@ -48,8 +53,9 @@ docs/               protocol, data provenance, upstream notes
 
 ## Setup
 
-Python 3.10 or newer. The drivers need `numpy`, `scipy`, `statsmodels` and
-`colorednoise`:
+The drivers need `numpy`, `scipy`, `statsmodels` and `colorednoise`. The recorded
+runs used Python 3.12.13 with the exact versions below; nothing in the code is
+version-specific beyond the floor of the dependencies:
 
 ```bash
 pip install -r requirements.txt
@@ -71,16 +77,18 @@ Running the audit needs no reference implementation at all; only the records.
 ## Reproducing an experiment
 
 Each driver is standalone and writes into `results/`. They are not fast: the phase
-diagram is 16 cells x 12 seeds with a spectral fit on every sliding window.
+diagram alone is 16 cells x 12 seeds with a spectral fit on every sliding window.
+The order below is the order of the paper's sections.
 
 ```bash
-python experiments/run_selector.py     # ~1 h
-python analysis/analyze_phase.py
-python analysis/analyze_selector.py
-python experiments/run_fpr.py          # ~1 h
-python experiments/run_response.py
-python experiments/run_nscaling.py
-python experiments/run_real.py
+python experiments/run_selector.py         # phase diagram, Table I and Table III
+python analysis/analyze_phase.py           # paired tests and the bootstrap C*
+python analysis/analyze_selector.py        # gate evaluation, Table II
+python experiments/run_channel.py          # four test statistics
+python experiments/run_response.py         # per-edge channel responses
+python experiments/run_fpr.py              # calibration grid
+python experiments/run_nscaling.py         # N = 10 check
+python experiments/run_real.py             # Danube chain
 ```
 
 `run_equiv.py` should be run first if you touch `pvals.py`: it checks that the
@@ -117,8 +125,8 @@ first is the one quoted.
 - `third_party/placy/` is an unmodified copy of four files from the reference
   implementation, kept under its MIT licence with the original copyright notice.
   See `third_party/placy/NOTICE.md`.
-- The experiments were run on Windows with Python 3.13; results do not depend on
-  platform beyond floating-point associativity at the last digit.
+- The recorded runs were made on Windows with Python 3.12.13 and the versions in
+  `requirements.txt`.
 
 ## Licence
 
