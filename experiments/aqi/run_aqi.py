@@ -16,8 +16,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path.insert(0, os.environ.get(
-    'PLACY_UPSTREAM', os.path.join(ROOT, 'third_party', 'placy', 'src')))
+sys.path.insert(0, os.path.join(ROOT, '02_code', 'placy', 'src'))
 sys.path.insert(0, HERE)
 
 DATA = os.environ.get('AQI_DATA', os.path.join(ROOT, '03_data', 'real', 'built'))
@@ -27,7 +26,12 @@ LOGS = os.environ.get('AQI_LOGS', os.path.join(ROOT, '_logs'))
 for d in (OUT, CKPT_ROOT, LOGS):
     os.makedirs(d, exist_ok=True)
 
-VARIANTS = ('std', 'log', 'diff', 'deseason')
+VARIANTS = ('std', 'log', 'diff', 'deseason',
+            # missing-data axis, built by 03_data/real/build_missing_variants.py
+            # 2 missing rates x 3 fill methods, plus a detrending cross-check and two
+            # imputation-uncertainty / budget-sensitivity arms
+            'm20interp', 'm20ffill', 'gffill', 'gmice', 'm20mice',
+            'm20mice_i100', 'm20mice_r1', 'm20mice_r2', 'm20deseason')
 
 
 def variant_dir(v, tag):

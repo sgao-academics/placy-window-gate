@@ -421,9 +421,9 @@ yields 17 non-overlapping windows, so the sign tests below are exact rather than
 descriptive.
 
 \textbf{The ranking of the two branches reverses.}
-At the sparsest graph the spectral branch leads on $F_1$ in every configuration we ran
+At the sparsest graph the spectral branch leads on $F_1$ in every protocol setting we ran
 (seven of eight with a significant sign test; the baseline wins all 17 windows,
-$p=7.6\times10^{-6}$). The lead is not robust to density (Fig.~\ref{fig:aqisweep}a). Table~\ref{tab:aqiflip}
+$p=7.6\times10^{-6}$, one-sided throughout). The lead is not robust to density (Fig.~\ref{fig:aqisweep}a). Table~\ref{tab:aqiflip}
 locates the crossing for eight configurations, and the three protocol knobs move it monotonically:
 a longer window delays it ($L\!=\!250$: $k\!=\!3$; $L\!=\!500$: $k\!=\!7$;
 $L\!=\!1000$: $k\!=\!11$), a lower lag order delays it ($m\!=\!20$: $5$; $m\!=\!10$: $7$;
@@ -458,8 +458,10 @@ z-score, $L\!=\!1000$       & 11 & 0.457 & $+0.024$ & 8/8\\
 
 \textbf{The signature does not reverse.}
 Table~\ref{tab:aqisig} and Fig.~\ref{fig:aqisweep}b report specificity and detection rate
-for the two branches. The ordering is the one the calibration experiment predicted and it holds in all 96 cells of
-the sweep (8 configurations $\times$ 12 densities): the spectral branch detects less and
+for the two branches. The ordering is the one the calibration experiment predicted and it
+holds in all $252$ cells of the sweep ($21$ configurations $\times$ $12$ densities: the twelve
+settings of Tables~\ref{tab:aqiflip}--\ref{tab:aqisig} and the nine missing-data arms
+described below): the spectral branch detects less and
 is right more often, the time-domain branch detects more and is right less often. Unlike
 the $F_1$ ranking, this ordering does not depend on the reference graph, on the window
 length, on the lag order, or on the preprocessing.
@@ -488,7 +490,7 @@ z-score, $L\!=\!1000$, $k\!=\!1$& 0.040 & 0.075 & 0.428 & 0.924 & 0.580\\
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{fig_aqi_sweep.pdf}
-\caption{AQI-36: 36 stations, 17 windows, one line per protocol setting. (a)~$F_1$ of the
+\caption{AQI-36: 36 stations, 17 windows, six of the eight protocol settings. (a)~$F_1$ of the
 spectral branch minus $F_1$ of the time-domain branch, against the density of the reference
 graph; open circles mark the crossing. The crossing moves monotonically with the window
 length, with the lag order and with the strength of detrending. (b)~True negative rate
@@ -497,6 +499,25 @@ not move anywhere on this axis, which is why we recommend reporting the signatur
 than a single $F_1$.}
 \label{fig:aqisweep}
 \end{figure}
+
+\textbf{How the gaps are filled does not change this.}
+The series is already an imputed one, so the missing-data policy is a free parameter. The
+release ships two files: \texttt{pm25\_ground}, $13.2\%$ missing, and \texttt{pm25\_missing},
+the same series with a further $11.3\%$ masked ($24.6\%$ in total) as the imputation test set
+of the original benchmark. The second is a strict superset of the first, and on the $75.4\%$
+of entries observed in both the two agree exactly, so the pair isolates the mask and nothing
+else. Crossing the two rates with linear interpolation, forward fill and MICE (iterative
+conditional imputation, one Bayesian ridge model per station) leaves the spectral branch
+ahead at the sparsest graph in all six arms, in $13$ to $17$ of the $17$ windows. Doubling
+the missing rate moves the $F_1$ difference by at most $0.009$; the fill method moves it by
+up to $0.020$. A forward fill, which turns every outage into a constant stretch, is the arm
+that loses most, moving the crossing from $k\!=\!7$ to $k\!=\!4$ and, at the higher rate, to
+$k\!=\!2$ --- the same direction as strong detrending, since both remove fine temporal
+structure. MICE sits between the two, and its later crossing is what we would expect rather
+than an anomaly: predicting a gap from the concurrent readings of the other stations can put
+cross-station structure into the series that was never observed, which makes it a generous
+arm for a method whose task is to recover exactly that structure. Two posterior draws move
+the difference by $0.001$ and the crossing between $k\!=\!8$ and $k\!=\!10$.
 
 \textbf{What the published numbers would require.}
 Two reported values can be inverted. With $F_1=0.41$ and TNR $=0.22$, and assuming the
@@ -515,9 +536,11 @@ The p-value path used for the sweep is checked element-wise against the two upst
 implementations before any of it is scored: identical decision masks on both river windows
 ($30/35$ and $36/32$ edges) and on a clean AQI window ($1{,}125/614$ edges), including the
 handling of untestable pairs. Drivers are \texttt{build\_aqi\_variants.py},
-\texttt{pvals.py}, \texttt{verify\_pvals.py}, \texttt{run\_aqi2.py} and
-\texttt{score\_all.py} in the reproduction package; the sweep takes about seven minutes on
-eight cores and the scoring is offline from the stored p-value matrices.
+\texttt{build\_missing\_variants.py}, \texttt{aqi\_pvals.py}, \texttt{verify\_pvals.py} and
+\texttt{run\_aqi.py} in \texttt{experiments/aqi}, with \texttt{score\_aqi.py} in
+\texttt{tools}, all in the reproduction package; the sweep takes about seven minutes on
+eight cores and the scoring is offline from the stored p-value matrices. The sign tests are printed in both conventions, so the one-sided values
+quoted here can be diffed directly against the script output.
 
 \section{Related Work We Read but Did Not Adopt}
 \label{sec:s7}

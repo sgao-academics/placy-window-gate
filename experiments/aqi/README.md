@@ -26,10 +26,14 @@ required. Verify before use:
 | size | 1,029,253 B |
 | SHA256 | `d238fb6a605ef43f96b4428df62ad0ae1e330230f5b1cba62888af7bae3f1700` |
 
-Unpack `Code/STMVL/SampleData/pm25_ground.txt` and `pm25_latlng.txt` into
-`data/aqi/_raw/` (the zip needs no full extraction: `build_aqi.py` reads it directly).
+Unpack `Code/STMVL/SampleData/pm25_ground.txt`, `pm25_missing.txt` and `pm25_latlng.txt`
+into `data/aqi/_raw/` (the zip needs no full extraction: the build scripts read it
+directly).
 
-36 stations, 8,759 hourly steps, 13.25% of the entries missing.
+36 stations, 8,759 hourly steps. `pm25_ground.txt` is 13.2470% missing; `pm25_missing.txt`
+is the same series with a further 11.33% masked (24.5804% in total) and is the imputation
+test set of the original benchmark. The second is a strict superset of the first, so the
+pair isolates the mask - see `docs/DATA.md` for what each arm does with it.
 
 ## 2. Build
 
@@ -38,6 +42,7 @@ export AQI_RAW=data/aqi/_raw          # directory holding STMVL-Release.zip
 export AQI_DATA=data/aqi/built
 python experiments/aqi/build_aqi.py            # z-scored array + distance graph
 python experiments/aqi/build_aqi_variants.py   # log / first difference / diurnal removed
+python experiments/aqi/build_missing_variants.py  # missing-data arms (needs scikit-learn)
 ```
 
 `build_aqi.py` writes `aqi_std.npy` (36 x 8759), `aqi_dist.npy` (haversine, km) and the
@@ -55,9 +60,14 @@ python experiments/aqi/run_aqi.py --workers 8
 ```
 
 17 non-overlapping windows of L = 500 tile the year; `--L` and `--maxlags` reproduce the
-long-window and lag-order columns. Every window stores a p-value matrix under
-`<AQI_RESULTS>/e9_aqi2/<variant>/mats/`, which is what makes the threshold sweep free.
-About two minutes per variant on eight cores.
+long-window and lag-order columns, and `--variants` selects which arms to run (default: the
+four preprocessing arms). The missing-data arms are named `m20interp`, `gffill`, `m20ffill`,
+`gmice`, `m20mice`, `m20mice_i100`, `m20mice_r1`, `m20mice_r2` and `m20deseason`; the whole
+21-configuration sweep is about seven minutes on eight cores. Every window stores a p-value
+matrix under `<AQI_RESULTS>/<variant>/mats/`, which is what makes the threshold sweep free.
+
+The per-window matrices for all 21 configurations ship in `results/aqi/`, so the scoring
+step below needs no rerun.
 
 ## 4. Score
 

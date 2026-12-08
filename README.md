@@ -39,6 +39,9 @@ experiments/        the six run drivers and the shared libraries
   run_nscaling.py     N=10 dimension check                  -> supp. S5
   run_real.py         CausalRivers Danube chain             -> Fig. 2(c), supp. S6
   aqi/run_aqi.py      AQI-36, 36 stations, swept graph      -> supp. S7, Fig. S1
+  aqi/build_missing_variants.py
+                      missing-data arms: 2 rates x interp / forward fill / MICE
+                                                           -> supp. S7
   gatelib.py          null-corrected gate statistic
   featlib.py          vectorized spectral features with standard errors
   pvals.py            continuous p-values for both branches
@@ -49,6 +52,8 @@ tools/
   check_numbers.py    recompute and diff every number in the paper
   score_aqi.py        AQI sweep: supplement Tables S10 and S11
 results/            per-seed records and aggregates (input to the checks)
+results/aqi/        the 21 AQI configurations: p-value matrices and per-window records
+                    (input to score_aqi.py, so the AQI tables need no rerun)
 data/rivers/        the built arrays for the river experiment
 data/aqi/           AQI distance graph (the series rebuild from the source zip)
 third_party/placy/  unmodified copy of the reference implementation (MIT)

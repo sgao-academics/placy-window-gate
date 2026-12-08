@@ -15,8 +15,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path.insert(0, os.environ.get(
-    'PLACY_UPSTREAM', os.path.join(ROOT, 'third_party', 'placy', 'src')))
+sys.path.insert(0, os.path.join(ROOT, '02_code', 'placy', 'src'))
 sys.path.insert(0, HERE)
 
 import aqi_pvals as pvals  # noqa: E402

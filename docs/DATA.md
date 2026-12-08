@@ -114,3 +114,45 @@ with identical decision masks), so it is applied once rather than swept.
 
 The AQI data are redistributed by their authors under their own terms; this repository
 ships only the derived distance graph. Cite the ST-MVL paper if you use them.
+
+
+## Missing data: the two files, and what we do with each
+
+The archive ships two versions of the same series, and the second is the imputation test
+set of the original benchmark:
+
+| file | missing | role |
+|:--|--:|:--|
+| `pm25_ground.txt` | 13.2470% | the primary arm (z-score, log, differencing, diurnal removal) |
+| `pm25_missing.txt` | 24.5804% | the same series with a further 11.33% masked |
+
+The second is a **strict superset** of the first: no entry masked in `pm25_missing.txt` is
+observed in `pm25_ground.txt`, and 75.4196% of entries are observed in both. On those
+entries the two files are identical, so the pair isolates the mask and nothing else - which
+is what makes the 2 (rate) x 3 (fill method) grid in supplement S7 interpretable.
+
+Three fill methods are applied to each rate by `experiments/aqi/build_missing_variants.py`:
+
+| method | what it does | artefacts |
+|:--|:--|:--|
+| linear interpolation | `np.interp` along time, edges held | 0.27% of entries in constant runs >= 24 h |
+| forward fill | last observation carried forward, leading gap back-filled | 7.26%, worst run 526 h |
+| MICE | `IterativeImputer`, Bayesian ridge, one model per station, 400 iterations | 0.59%, worst run 26 h |
+
+MICE deserves one sentence of warning: it predicts each gap from the **concurrent** readings
+of the other 35 stations, so it can put cross-station structure into the series that was
+never observed. For a method whose task is to recover cross-station coupling that makes it a
+generous arm, not a neutral one. It is also not a time-series interpolator - it never looks
+at a station's own past - which is why it is paired with the two temporal fills above rather
+than used alone.
+
+Convergence: the conditional-mean fits stop at 281 and 297 iterations of the 400 allowed.
+Doubling the budget from 100 to 250 moves the imputed values by 0.09 ug/m3 on average
+(0.12% of the observed sd of 80.53), so the arm is reported at 400 and `m20mice_i100` is
+kept as a budget-sensitivity control rather than the budget being asserted sufficient.
+
+Posterior draws (`m20mice_r1`, `m20mice_r2`, seeds 101 and 102) overshoot below zero on
+9.5% of the imputed entries, a consequence of sampling a Gaussian posterior near the
+instrument floor. They are used only to report imputation uncertainty and are not clipped:
+clipping would pile mass on zero and change the variance, which would be a bigger distortion
+than the overshoot it removes.

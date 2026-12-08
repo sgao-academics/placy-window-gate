@@ -135,6 +135,23 @@ def main():
             row += f'{a["npos"]:2d}/{a["nt"]:<2d}  '
         print(row)
 
+    # The direction of the comparison is fixed in advance, so the supplement quotes the
+    # one-sided p.  Both are printed here so that a reader can diff either against the
+    # manuscript without guessing which convention was used.
+    print('\n=== k=1 sign test, both conventions ===')
+    print(f'{"config":18s} {"wins":>8s} {"p one-sided":>13s} {"p two-sided":>13s}')
+    for name in allres:
+        a = allres[name][1]
+        one = binomtest(a['npos'], a['nt'], 0.5, alternative='greater').pvalue
+        two = binomtest(a['npos'], a['nt'], 0.5).pvalue
+        print(f'{name:18s} {a["npos"]:3d}/{a["nt"]:<4d} {one:13.4e} {two:13.4e}')
+    nsig = sum(1 for n in allres
+               if binomtest(allres[n][1]['npos'], allres[n][1]['nt'], 0.5,
+                            alternative='greater').pvalue < 0.05)
+    npos = sum(1 for n in allres if allres[n][1]['diff'] > 0)
+    print(f'\n {npos} of {len(allres)} configurations lead at k=1; '
+          f'{nsig} of {len(allres)} significant at 0.05 (one-sided)')
+
     print('\n=== flip point (first k where the mean difference turns negative) ===')
     for name in allres:
         flip = None

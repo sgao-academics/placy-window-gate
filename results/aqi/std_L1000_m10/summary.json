@@ -1,0 +1,105 @@
+{
+  "variant": "std",
+  "tag": "_L1000_m10",
+  "n": 36,
+  "steps": 8759,
+  "windows": 8,
+  "starts": [
+    0,
+    1000,
+    2000,
+    3000,
+    4000,
+    5000,
+    6000,
+    7000
+  ],
+  "protocol": {
+    "L": 1000,
+    "max_lags": 10,
+    "window_length": 50,
+    "stride": 1
+  },
+  "per_window": [
+    {
+      "idx": 0,
+      "start": 0,
+      "secs_granger": 4.694247722625732,
+      "secs_placy": 10.368616580963135,
+      "tested_granger": 1260,
+      "tested_placy": 1190,
+      "det_granger": 0.8825396825396825,
+      "det_placy": 0.4722222222222222
+    },
+    {
+      "idx": 1,
+      "start": 1000,
+      "secs_granger": 6.218236207962036,
+      "secs_placy": 13.541749715805054,
+      "tested_granger": 1260,
+      "tested_placy": 1260,
+      "det_granger": 0.8690476190476191,
+      "det_placy": 0.4928571428571429
+    },
+    {
+      "idx": 2,
+      "start": 2000,
+      "secs_granger": 6.248907089233398,
+      "secs_placy": 13.72399353981018,
+      "tested_granger": 1260,
+      "tested_placy": 1260,
+      "det_granger": 0.9142857142857143,
+      "det_placy": 0.5261904761904762
+    },
+    {
+      "idx": 3,
+      "start": 3000,
+      "secs_granger": 6.328474283218384,
+      "secs_placy": 13.461837530136108,
+      "tested_granger": 1260,
+      "tested_placy": 1260,
+      "det_granger": 0.9880952380952381,
+      "det_placy": 0.6055555555555555
+    },
+    {
+      "idx": 4,
+      "start": 4000,
+      "secs_granger": 6.341559410095215,
+      "secs_placy": 13.542267799377441,
+      "tested_granger": 1260,
+      "tested_placy": 1260,
+      "det_granger": 0.9634920634920635,
+      "det_placy": 0.6111111111111112
+    },
+    {
+      "idx": 5,
+      "start": 5000,
+      "secs_granger": 6.230348110198975,
+      "secs_placy": 13.594963788986206,
+      "tested_granger": 1260,
+      "tested_placy": 1260,
+      "det_granger": 0.9222222222222223,
+      "det_placy": 0.7142857142857143
+    },
+    {
+      "idx": 6,
+      "start": 6000,
+      "secs_granger": 6.334558010101318,
+      "secs_placy": 13.61078405380249,
+      "tested_granger": 1260,
+      "tested_placy": 1260,
+      "det_granger": 0.9023809523809524,
+      "det_placy": 0.5761904761904761
+    },
+    {
+      "idx": 7,
+      "start": 7000,
+      "secs_granger": 6.234473466873169,
+      "secs_placy": 13.67886996269226,
+      "tested_granger": 1260,
+      "tested_placy": 1260,
+      "det_granger": 0.9531746031746032,
+      "det_placy": 0.6388888888888888
+    }
+  ]
+}
