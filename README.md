@@ -1,13 +1,14 @@
-# Where do power-law spectral features help?
+# Spectral features have a usable domain
 
-Reproduction package for the paper *Where Do Power-Law Spectral Features Help? A
-Detectability Boundary and a Parameter-Free Gate for Spectral Causal Discovery*.
+Reproduction package for the paper *Spectral Features Have a Usable Domain: A
+Detectability Boundary and a Parameter-Free Gate for Time-Series Causal Discovery*.
 
-The paper audits a published spectral causal discovery method on its own generator
-and reference implementation. Three questions are asked and answered with
-controlled experiments: where, in terms of coupling strength, the spectral branch
-stops winning; what mechanism puts the boundary there; and whether the branch can
-be chosen at test time from the outputs alone.
+The paper measures where a published spectral causal discovery method is usable,
+on its own generator and its own reference implementation, and turns the answer
+into a rule for choosing the branch at test time. Three questions are answered
+with controlled experiments: where, in terms of coupling strength, the spectral
+branch stops winning; what mechanism puts the boundary there; and how to pick the
+branch from the outputs alone, with no fitted parameter.
 
 **Supplementary material:** [`supplement/supplementary.pdf`](supplement/supplementary.pdf)
 — full phase diagram with specificity and sensitivity, per-edge channel responses,
@@ -17,7 +18,7 @@ notes on the related work that did not fit in the paper.
 Everything the paper reports can be recomputed from the records in `results/`:
 
 ```bash
-python tools/audit_numbers.py
+python tools/check_numbers.py
 ```
 
 The script recomputes each printed number from the per-seed records and diffs it
@@ -43,8 +44,8 @@ analysis/           statistics over the records
   analyze_phase.py    per-cell Wilcoxon tests and the bootstrap C* interval
   analyze_selector.py gate evaluation and the leave-one-C-out threshold
 tools/
-  audit_numbers.py    recompute and diff every number in the paper
-results/            per-seed records and aggregates (input to the audit)
+  check_numbers.py    recompute and diff every number in the paper
+results/            per-seed records and aggregates (input to the checks)
 data/rivers/        the built arrays for the river experiment
 third_party/placy/  unmodified copy of the reference implementation (MIT)
 supplement/         the supplementary material (PDF and source)
@@ -72,7 +73,7 @@ export PLACY_UPSTREAM=<your-root>/PLACy/src      # bash
 set PLACY_UPSTREAM=<your-root>\PLACy\src         # cmd
 ```
 
-Running the audit needs no reference implementation at all; only the records.
+Running the checks needs no reference implementation at all; only the records.
 
 ## Reproducing an experiment
 

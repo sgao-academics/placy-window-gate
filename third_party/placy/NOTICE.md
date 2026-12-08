@@ -1,7 +1,7 @@
 # Third-party code
 
 `src/` contains an unmodified copy of four files from the reference implementation
-audited by this paper.
+examined by this paper.
 
 Upstream: <https://github.com/matteotusoni/PLACy>
 Commit:   `30887878906911a13bbf57cb0d8ae9cd7001f4ec`

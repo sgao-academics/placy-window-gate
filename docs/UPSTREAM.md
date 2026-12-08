@@ -1,6 +1,6 @@
 # The reference implementation
 
-The paper audits the method and code released with
+The paper examines the method and code released with
 
 > M. Tusoni, G. Masi, A. Coletta, A. Glielmo, V. Arrigoni, N. Bartolini,
 > *Robust Causal Discovery in Real-World Time Series with Power-Laws*,
@@ -15,7 +15,7 @@ Commit used here: `30887878906911a13bbf57cb0d8ae9cd7001f4ec` (`main`)
 
 | file | role |
 |:--|:--|
-| `data/ou_process.py` | the generator under audit |
+| `data/ou_process.py` | the generator examined here |
 | `causal_discovery/placy.py` | the spectral branch (PLACy) |
 | `causal_discovery/granger.py` | the time-domain branch |
 | `analysis/fft_with_fit.py` | per-window log-log spectral fit |
@@ -59,4 +59,4 @@ export PLACY_UPSTREAM=$HOME/src/PLACy/src
 ```
 
 `paths.add_import_paths()` prepends it to `sys.path`, so no installation step is
-needed. `tools/audit_numbers.py` does not use it at all.
+needed. `tools/check_numbers.py` does not use it at all.

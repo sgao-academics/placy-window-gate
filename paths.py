@@ -12,7 +12,7 @@ data/       the small built arrays for the river experiment
 logs/       run logs (created on demand)
 experiments/  the six run drivers
 analysis/   aggregation and statistics
-tools/      table generation and the numeric audit
+tools/      table generation and the numeric checks
 """
 import os
 

@@ -2,7 +2,7 @@
 
 Run from anywhere:
 
-    python tools/audit_numbers.py
+    python tools/check_numbers.py
 
 Each row is checked as |computed - printed| <= tolerance and labelled PASS or FAIL,
 so a reader can confirm in one screen that the manuscript's numbers come from the

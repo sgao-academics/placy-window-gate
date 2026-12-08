@@ -104,7 +104,7 @@ def main():
             log(f"sb={sb:g}: C* not located")
 
     # Flat layout, one entry per cell, so that the file stays interchangeable with
-    # the copy shipped in results/ and readable by tools/audit_numbers.py.
+    # the copy shipped in results/ and readable by tools/check_numbers.py.
     with open(os.path.join(RES, "e4_phase_stats.json"), "w", encoding="utf-8") as f:
         json.dump({f"{k[0]}_{k[1]}": v for k, v in table.items()},
                   f, indent=2, ensure_ascii=False)

@@ -42,7 +42,7 @@ expansion order, and the truth matrix follows it.
 
 ## Why 1826 days and not 15-minute data
 
-The reference task in the audited paper uses six variables at a coarse temporal
+The reference task in the source paper uses six variables at a coarse temporal
 resolution. A like-for-like comparison is not possible — truth graph, variables and
 aggregation all differ — so the paper does not attempt one. What the experiment
 tests is the gate's decision on data it has never seen, at a resolution where the
