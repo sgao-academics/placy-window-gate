@@ -1,0 +1,8 @@
+{
+  "source": "ST-MVL release, Yi et al. IJCAI 2016 (AQI-36)",
+  "stations": 36,
+  "steps": 8759,
+  "missing_fraction": 0.13247009425226117,
+  "graph_rule": "symmetric k-nearest-neighbour on haversine distance",
+  "zip_sha256": "d238fb6a605ef43f96b4428df62ad0ae1e330230f5b1cba62888af7bae3f1700"
+}

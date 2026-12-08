@@ -68,3 +68,49 @@ in both directions.
 The CausalRivers data are redistributed by their authors under their own terms; this
 repository ships only the small derived arrays needed to rerun the experiment. Please
 cite the benchmark paper if you use them.
+
+
+# Real data: the AQI-36 network
+
+The second real network of supplement S7. Hourly PM2.5 at 36 monitoring stations in
+Beijing for one year (8,759 steps), released with
+
+> X. Yi, J. Zheng, J. Zhang, J. Li, *ST-MVL: Filling Missing Values in Geo-Sensory Time
+> Series Data*, IJCAI 2016.
+
+This is the dataset the original study cites as AirQuality. It is not redistributed here,
+because the archive is public and the built arrays follow from it in one step.
+
+## Download and verify
+
+The Microsoft endpoint returns 403 to a plain `urllib` request; a browser user agent gets
+through:
+
+```bash
+curl -L -A "Mozilla/5.0" -o STMVL-Release.zip \
+  https://www.microsoft.com/en-us/research/wp-content/uploads/2016/06/STMVL-Release.zip
+```
+
+| item | value |
+|:--|:--|
+| size | 1,029,253 B |
+| SHA256 | `d238fb6a605ef43f96b4428df62ad0ae1e330230f5b1cba62888af7bae3f1700` |
+
+## What is in `data/aqi/`
+
+| file | content |
+|:--|:--|
+| `built/aqi_dist.npy` | `(36, 36)` haversine distance in km |
+| `built/aqi_meta.json` | source, shape, missing fraction, zip checksum |
+
+The series and the k-nearest-neighbour reference graphs are rebuilt by
+`experiments/aqi/build_aqi.py`; `experiments/aqi/README.md` carries the full sequence.
+13.25% of the raw entries are missing and are filled by linear interpolation in time with
+edge holding, then each station is z-scored. Standardisation changes neither test (the
+VAR Wald statistic is invariant to a per-column rescaling; the measured drift is 2.0e-7
+with identical decision masks), so it is applied once rather than swept.
+
+## Licence and attribution
+
+The AQI data are redistributed by their authors under their own terms; this repository
+ships only the derived distance graph. Cite the ST-MVL paper if you use them.

@@ -12,8 +12,9 @@ branch from the outputs alone, with no fitted parameter.
 
 **Supplementary material:** [`supplement/supplementary.pdf`](supplement/supplementary.pdf)
 — full phase diagram with specificity and sensitivity, per-edge channel responses,
-the eight-level calibration grid, the gate's per-window log, the N=10 check, and
-notes on the related work that did not fit in the paper.
+the eight-level calibration grid, the gate's per-window log, the N=10 check, a second
+real network of 36 air-quality stations with its reference graph swept, and notes on
+the related work that did not fit in the paper.
 
 Everything the paper reports can be recomputed from the records in `results/`:
 
@@ -37,6 +38,7 @@ experiments/        the six run drivers and the shared libraries
   run_equiv.py        p-value reimplementation vs reference -> supp. S1
   run_nscaling.py     N=10 dimension check                  -> supp. S5
   run_real.py         CausalRivers Danube chain             -> Fig. 2(c), supp. S6
+  aqi/run_aqi.py      AQI-36, 36 stations, swept graph      -> supp. S7, Fig. S1
   gatelib.py          null-corrected gate statistic
   featlib.py          vectorized spectral features with standard errors
   pvals.py            continuous p-values for both branches
@@ -45,8 +47,10 @@ analysis/           statistics over the records
   analyze_selector.py gate evaluation and the leave-one-C-out threshold
 tools/
   check_numbers.py    recompute and diff every number in the paper
+  score_aqi.py        AQI sweep: supplement Tables S10 and S11
 results/            per-seed records and aggregates (input to the checks)
 data/rivers/        the built arrays for the river experiment
+data/aqi/           AQI distance graph (the series rebuild from the source zip)
 third_party/placy/  unmodified copy of the reference implementation (MIT)
 supplement/         the supplementary material (PDF and source)
 docs/               protocol, data provenance, upstream notes

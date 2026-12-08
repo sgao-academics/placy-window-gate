@@ -4,11 +4,13 @@
 \usepackage{array}
 \usepackage{url}
 \usepackage{float}
+\usepackage{graphicx}
 \usepackage[hidelinks]{hyperref}
 \onecolumn
 
 \renewcommand{\thesection}{S\arabic{section}}
 \renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
 \newcommand{\Cstar}{C^{\ast}}
 \newcommand{\sbb}{\sigma_b}
 
@@ -26,8 +28,10 @@ This supplement carries the material the five-page manuscript cannot: the exact
 settings behind the three text--code discrepancies, the full phase diagram with
 specificity and sensitivity alongside F1, the per-edge channel responses, the
 eight-level calibration grid, the gate's per-cell and per-window logs, the
-$N\!=\!10$ replication, and a note on the related literature we read but did not
-adopt. Every number here was recomputed from the per-seed records in
+$N\!=\!10$ replication, a note on the related literature we read but did not
+adopt, and a second real network of 36 air-quality stations on which the reference
+graph is swept: there the $F_1$ ranking of the two branches reverses, while their
+detection-specificity signature does not. Every number here was recomputed from the per-seed records in
 \texttt{05\_results/} rather than copied from a summary, so that the two can be
 checked against each other.
 \end{abstract}
@@ -391,6 +395,130 @@ mean & 0.306 & 0.261 & 0.437 & 0.384 & 0.604 & 0.638 & & \\
 \end{tabular}
 \end{table}
 
+\section{Second Real Dataset: AQI-36}
+\label{sec:aqi36}
+
+The river chain of the previous section fixes the truth graph by construction: seven
+edges, density $0.16$. A network on which the reference graph is itself a modelling
+choice tests something the chain cannot, namely whether a conclusion drawn about the two
+branches survives that choice.
+
+\textbf{Data.}
+Thirty-six air-quality monitoring stations in Beijing, hourly PM$_{2.5}$ for one year
+(8{,}759 steps), from the release accompanying Yi \emph{et al.} (IJCAI 2016), which is the
+dataset the original study cites as AirQuality. Of the entries, $13.25\%$ are missing and
+are filled by linear interpolation in time with edge holding; each station is then
+z-scored. Standardisation is a no-op for this test: the VAR Wald statistic is invariant to
+a per-column positive rescaling, and on this data the p-values move by at most
+$2.0\times10^{-7}$ while the decision masks agree exactly ($968/968$ and $397/397$).
+
+\textbf{Reference graphs.}
+Station coordinates ship with the data. We link each station to its $k$ nearest neighbours
+by haversine distance, symmetrise, and drop self-loops; $k\!=\!1,\dots,12$ spans densities
+$0.040$ to $0.495$ (50 to 624 directed edges). Every other setting is the published one:
+$L\!=\!500$, maximum lag $10$, $l\!=\!50$, stride $1$, per-test level $0.05$. The year
+yields 17 non-overlapping windows, so the sign tests below are exact rather than
+descriptive.
+
+\textbf{The ranking of the two branches reverses.}
+At the sparsest graph the spectral branch leads on $F_1$ in every configuration we ran
+(seven of eight with a significant sign test; the baseline wins all 17 windows,
+$p=7.6\times10^{-6}$). The lead is not robust to density (Fig.~\ref{fig:aqisweep}a). Table~\ref{tab:aqiflip}
+locates the crossing for eight configurations, and the three protocol knobs move it monotonically:
+a longer window delays it ($L\!=\!250$: $k\!=\!3$; $L\!=\!500$: $k\!=\!7$;
+$L\!=\!1000$: $k\!=\!11$), a lower lag order delays it ($m\!=\!20$: $5$; $m\!=\!10$: $7$;
+$m\!=\!5$: $8$), and stronger detrending advances it (none: $7$; log: $5$; diurnal cycle
+removed: $3$; first difference: $2$). The last pattern is the channel mismatch of the main
+text appearing again: the spectral descriptor carries persistent low-frequency structure,
+and differencing removes it, after which the representation has no purchase at any
+density.
+
+\begin{table}[htbp]
+\centering
+\caption{AQI-36: the density at which the spectral branch stops beating the time-domain
+branch in $F_1$, across eight protocol settings. ``Won'' is the number of windows, out of
+the total, in which the spectral branch has the higher $F_1$ at the sparsest graph.}
+\label{tab:aqiflip}
+\footnotesize
+\begin{tabular}{l c c c c}
+\toprule
+Configuration & flip $k$ & density & $F_1$ diff at $k\!=\!1$ & won\\
+\midrule
+first difference            & 2  & 0.078 & $+0.006$ & 10/17\\
+diurnal cycle removed       & 3  & 0.124 & $+0.015$ & 14/17\\
+z-score, $L\!=\!250$        & 3  & 0.124 & $+0.015$ & 26/35\\
+log$1p$                     & 5  & 0.205 & $+0.018$ & 16/17\\
+z-score, $m\!=\!20$         & 5  & 0.205 & $+0.025$ & 16/17\\
+z-score, baseline           & 7  & 0.292 & $+0.027$ & 17/17\\
+z-score, $m\!=\!5$          & 8  & 0.333 & $+0.026$ & 17/17\\
+z-score, $L\!=\!1000$       & 11 & 0.457 & $+0.024$ & 8/8\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The signature does not reverse.}
+Table~\ref{tab:aqisig} and Fig.~\ref{fig:aqisweep}b report specificity and detection rate
+for the two branches. The ordering is the one the calibration experiment predicted and it holds in all 96 cells of
+the sweep (8 configurations $\times$ 12 densities): the spectral branch detects less and
+is right more often, the time-domain branch detects more and is right less often. Unlike
+the $F_1$ ranking, this ordering does not depend on the reference graph, on the window
+length, on the lag order, or on the preprocessing.
+
+\begin{table}[htbp]
+\centering
+\caption{AQI-36: the detection-specificity signature. TNR is the true negative rate and
+det the fraction of declared edges; both are window means. The rows include densities on
+both sides of the crossing in Table~\ref{tab:aqiflip}.}
+\label{tab:aqisig}
+\footnotesize
+\begin{tabular}{l c cc cc}
+\toprule
+Setting & density & TNR$_\mathrm{time}$ & TNR$_\mathrm{spec}$ & det$_\mathrm{time}$ & det$_\mathrm{spec}$\\
+\midrule
+z-score, $k\!=\!1$              & 0.040 & 0.174 & 0.600 & 0.827 & 0.408\\
+z-score, $k\!=\!10$             & 0.419 & 0.190 & 0.657 & 0.827 & 0.408\\
+log$1p$, $k\!=\!1$              & 0.040 & 0.133 & 0.583 & 0.870 & 0.423\\
+diurnal removed, $k\!=\!1$      & 0.040 & 0.341 & 0.647 & 0.664 & 0.359\\
+z-score, $L\!=\!250$, $k\!=\!1$ & 0.040 & 0.323 & 0.681 & 0.680 & 0.323\\
+z-score, $L\!=\!1000$, $k\!=\!1$& 0.040 & 0.075 & 0.428 & 0.924 & 0.580\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_aqi_sweep.pdf}
+\caption{AQI-36: 36 stations, 17 windows, one line per protocol setting. (a)~$F_1$ of the
+spectral branch minus $F_1$ of the time-domain branch, against the density of the reference
+graph; open circles mark the crossing. The crossing moves monotonically with the window
+length, with the lag order and with the strength of detrending. (b)~True negative rate
+against the same axis. Unlike the $F_1$ difference, the ordering of the two branches does
+not move anywhere on this axis, which is why we recommend reporting the signature rather
+than a single $F_1$.}
+\label{fig:aqisweep}
+\end{figure}
+
+\textbf{What the published numbers would require.}
+Two reported values can be inverted. With $F_1=0.41$ and TNR $=0.22$, and assuming the
+spectral branch recovers every true edge, the implied truth graph has $269$ of the
+$1{,}260$ possible directed edges, a density of $0.213$; at recall $0.5$ the implied
+density is $0.454$. Both fall inside the reversal range of Table~\ref{tab:aqiflip}, so
+even a released reference graph would not settle which branch is better on this dataset
+without an independent estimate of recall. The same inversion needs a detection rate near
+$0.83$, while our highest is $0.584$ (at $L\!=\!1000$), so the reported pair also differs
+from ours in the decision rule. The absolute $F_1$ is not out of reach: at $k\!=\!7$ the
+baseline gives $0.429$ for spectral against $0.445$ for time, the same order as the
+published $0.41$.
+
+\textbf{Reproducibility.}
+The p-value path used for the sweep is checked element-wise against the two upstream branch
+implementations before any of it is scored: identical decision masks on both river windows
+($30/35$ and $36/32$ edges) and on a clean AQI window ($1{,}125/614$ edges), including the
+handling of untestable pairs. Drivers are \texttt{build\_aqi\_variants.py},
+\texttt{pvals.py}, \texttt{verify\_pvals.py}, \texttt{run\_aqi2.py} and
+\texttt{score\_all.py} in the reproduction package; the sweep takes about seven minutes on
+eight cores and the scoring is offline from the stored p-value matrices.
+
 \section{Related Work We Read but Did Not Adopt}
 \label{sec:s7}
 
@@ -438,15 +566,18 @@ The package accompanying this paper contains:
 \item the generator, wrapped with the explicit random state of Sec.~\ref{sec:s1};
 \item the two branch implementations exactly as run, including the AIC order
 selection ($1$--$10$) shared by both;
-\item the five experiment drivers with their configuration blocks: phase
-diagram, channel analysis, calibration, gate evaluation, real data;
+\item the six experiment drivers with their configuration blocks: phase
+diagram, channel analysis, calibration, gate evaluation, river transfer, air
+quality;
 \item the per-seed records in \texttt{05\_results/} from which every table in
 this supplement was recomputed, so that no number here depends on an aggregate
 field;
-\item the two figure scripts;
+\item the three figure scripts;
 \item \texttt{check\_numbers.py}, which recomputes Tables~\ref{tab:full}--\ref{tab:windows}
-from the records and prints them beside the values printed in the manuscript, so
-that a reader can diff the two directly.
+from the records and prints them beside the values printed in the manuscript, so that a
+reader can diff the two directly;
+\item \texttt{score\_aqi.py}, which recomputes Tables~\ref{tab:aqiflip} and~\ref{tab:aqisig}
+from the stored p-value matrices, on the same recomputed-versus-printed footing.
 \end{itemize}
 
 \noindent The supplement and the package are both available at
