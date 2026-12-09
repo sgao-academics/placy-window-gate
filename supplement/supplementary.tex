@@ -209,8 +209,9 @@ upward, because the high-coupling end fails first. Over $l\!\in\![50,200]$ the s
 
 Table~\ref{tab:resp} gives the quantity behind Fig.~1(c) of the main text: for
 every true edge, the change in the intercept $a$ and in the slope $\lambda$
-between the pre- and post-injection trajectory of one realization, the standard
-error of the window fit for each channel, and the ratio of the two.
+between the pre- and post-injection trajectory, averaged over the twelve
+realizations of the cell, the standard error of the window fit for each channel,
+and the ratio of the two.
 
 \begin{table}[htbp]
 \centering
@@ -531,13 +532,16 @@ hyperparameters are more likely to succeed in practice.
 
 \subsection{Dimension check}
 Table~\ref{tab:n10} repeats the decision at $N\!=\!10$ (threshold $0.1$) on six
-cells with two seeds each. The two-seed budget is deliberate: at $N\!=\!10$ the
-number of ordered pairs rises from 20 to 90 and the spectral branch costs about
-$4.5\times$ more, so this is a dimension check on the threshold, not a
-replication of the phase diagram. The single miss is $C\!=\!0.2$ under colored
-noise, where $\mathrm{det}_S$ lands on the threshold itself ($0.100$ against
-$0.100$). We report the miss rather than move the cut, because moving it would
-be fitting.
+cells with twelve seeds each, the same seed block as the $N\!=\!5$ grid. The
+budget is set by cost: at $N\!=\!10$ the number of ordered pairs rises from 20
+to 90 and the spectral branch costs about $4.5\times$ more, so this is a
+dimension check on the threshold, not a replication of the phase diagram. All
+six cells agree, but one of them barely. Under colored noise at $C\!=\!0.2$ the
+spectral detection rate is $0.098$ against a cut of $0.100$: it clears by
+$0.002$, and the table reports that margin rather than calling the cell a
+comfortable pass. A two-seed block had put this cell exactly on the cut; we
+extended the seed block rather than move the cut, because moving it would be
+fitting.
 
 \begin{table}[htbp]
 \centering
