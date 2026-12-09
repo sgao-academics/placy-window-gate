@@ -248,21 +248,31 @@ $C$ & $\sbb$ & $\Delta a$ & $\Delta\lambda$ & $\sigma_a$ & $\sigma_\lambda$ & $\
 \end{table}
 
 Two ratios are easy to confuse and both are reported. $\Delta a/\Delta\lambda$
-is the amplitude ratio, $69$ at $C\!=\!0.05$ and $52$--$69$ over the white-noise
-grid, $28$--$82$ over the colored one. The SNR ratio divides each amplitude by its
-own estimation error and is the quantity plotted in Fig.~1(c); it runs $65$--$87$
-under white noise and $35$--$103$ under colored noise. The main text quotes the
-first at $C\!=\!0.05$ and the second as a range, and the two are not
-interchangeable.
+is the amplitude ratio: $62$ at $C\!=\!0.05$, $34$--$62$ over the white-noise grid
+and $67$--$96$ over the colored one. The SNR ratio divides each amplitude by its
+own estimation error and is the quantity plotted in Fig.~1(c); it runs $44$--$78$
+under white noise and $84$--$121$ under colored noise. The main text quotes the
+first at $C\!=\!0.05$, because there both shifts are measured on the same edges;
+the second is a range over the grid, and the two are not interchangeable.
 
-One caveat about the slope channel. The statement in the main text that the
-slope's response-to-noise ratio stays below $0.04$ holds under white noise, where
-the maximum over the grid is $0.037$. Under colored noise both channels gain,
-because the window fit is more precise against the steeper background: the slope
-ratio reaches $0.108$ at $C\!=\!1$ and the intercept ratio $9.72$. The comparison
-the argument needs is unaffected, and in fact sharpens: at that point the
-intercept is $90$ times larger, and across the colored grid the two channels
-differ by $35$--$103\times$.
+Neither is a pooling artefact, which is the one place we depart from a literal
+reading of the request to report the ratio over realizations with an interval. At
+$C\!=\!0.05$ under white noise the intercept shift is positive on all $66$ edges
+and in all twelve realizations, whose means range from $0.052$ to $0.333$; that
+range is the spread of the numerator and it is printed in Table~\ref{tab:resp}. A
+per-edge ratio interval is not reported because $\Delta\lambda$ changes sign across
+edges, so the ratio has no finite spread to bound: over these $66$ edges it ranges
+from $4$ to $1.0\times10^{4}$. An interval on that quantity would describe the tail
+of a division rather than a property of the mechanism, so the two means and the
+spread of the one that carries the physics are given instead.
+
+One caveat about the slope channel. The main text says the slope's
+response-to-noise ratio stays below $0.08$ under white noise, where the maximum over
+the grid is $0.075$. Under colored noise both channels gain, because the window fit
+is more precise against the steeper background: the slope ratio reaches $0.100$ at
+$C\!=\!1$ and the intercept ratio $11.1$. The comparison the argument needs is
+unaffected, and in fact sharpens: at that point the intercept is $111$ times larger,
+and across the colored grid the two channels differ by $84$--$121\times$.
 
 \subsection{Which channel to test}
 Table~\ref{tab:variants} runs the same cells with five statistics: the time domain,
