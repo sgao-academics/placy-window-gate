@@ -1,7 +1,7 @@
-# Spectral versus time-domain causal discovery
+# A detectability boundary for spectral causal discovery
 
-Reproduction package for the paper *Spectral versus Time-Domain Causal Discovery:
-A Detectability Boundary and a Parameter-Free Gate*.
+Reproduction package for the paper *A Detectability Boundary and a Parameter-Free
+Gate for Spectral Causal Discovery in Time Series*.
 
 The paper measures where a published spectral causal discovery method is usable,
 on its own generator and its own reference implementation, and turns the answer
