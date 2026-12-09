@@ -1,7 +1,7 @@
-# Spectral features have a usable domain
+# Spectral versus time-domain causal discovery
 
-Reproduction package for the paper *Spectral Features Have a Usable Domain: A
-Detectability Boundary and a Parameter-Free Gate for Time-Series Causal Discovery*.
+Reproduction package for the paper *Spectral versus Time-Domain Causal Discovery:
+A Detectability Boundary and a Parameter-Free Gate*.
 
 The paper measures where a published spectral causal discovery method is usable,
 on its own generator and its own reference implementation, and turns the answer
