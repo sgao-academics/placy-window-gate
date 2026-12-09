@@ -85,6 +85,9 @@ form, because that is what the released entry script runs. Sec.~II-B of the main
 text states the same condition; it is repeated here so that a reader who checks only
 the supplement does not have to infer it.
 
+\subsection{Run budget}\label{sec:budget}
+The totals quoted in the main text decompose as follows. Phase diagram: $16$ cells $\times$ $12$ seeds $=192$. Window sweep: $7$ lengths $\times$ $4$ couplings $\times$ $2$ colours $\times$ $20$ seeds $=1{,}120$. Calibration: $3$ couplings $\times$ $2$ colours $\times$ $20$ seeds $=120$ cells, each scoring $400$ tests, i.e.\ $2{,}400$ null tests. Variants: $16$ cells $\times$ $8$ seeds $=128$. Channel responses: $16$ cells $\times$ $12$ seeds $=192$. Scale check at $N\!=\!10$: $6$ cells $\times$ $12$ seeds $=72$. Unseen-coupling check: $10$ cells $\times$ $12$ seeds $=120$. Sum $=1{,}944$ synthetic runs. Real data: $12$ Danube windows plus $17$ windows $\times$ $6$ protocol settings on the AQI network $=114$ windows.
+
 \subsection{The non-reproducible default}
 The colored-noise component is drawn through a library call that, left at its
 default, seeds itself from operating-system entropy. Under colored noise the
@@ -102,7 +105,13 @@ seed, and identity across processes.
 \label{sec:s2}
 
 Table~\ref{tab:full} repeats the phase diagram of the main text with the
-specificity and sensitivity of both branches beside F1. Three features are worth
+specificity and sensitivity of both branches beside F1.
+The paired Wilcoxon test rejects in twelve of the sixteen cells; nine of
+those twelve survive a Bonferroni correction over the sixteen (threshold
+$p\!=\!0.0031$). The three that do not are $C\!=\!0.05$ under colored
+noise ($p\!=\!0.0034$) and the two colored cells at $C\!=\!0.5$ and
+$0.6$ ($p\!=\!0.0068$ each), all of them on the correct side of the
+crossing, so no correction moves it. Three features are worth
 noting. The time-domain branch keeps TPR at $1.000$ over almost the whole grid,
 so its F1 deficit under colored noise comes entirely from false edges, not from
 missed ones. The spectral branch at $C\!\le\!0.3$ has TPR below $0.33$: it is not
@@ -157,8 +166,8 @@ with 20 seeds.
 \caption{$\Delta$F1, spectral minus time, against the window length $l$. Mean over 20
 seeds; positive entries are cells where the spectral branch leads. $L\!=\!5000$,
 stride $1$; the effective number of independent windows $L/l$ falls from $167$ at
-$l\!=\!30$ to $10$ at $l\!=\!500$. $C\!=\!0.4$ was added after the first submission:
-it is the cell nearest the crossing, and its sign flips across windows in both noise
+$l\!=\!30$ to $10$ at $l\!=\!500$. $C\!=\!0.4$ was added after the initial sweep,
+not before it: it is the cell nearest the crossing, and its sign flips across windows in both noise
 colours. The seed block is the twenty-seed one of Table~\ref{tab:univar}, not the
 twelve of the main text's Table~1, so a cell can differ from the phase diagram by up
 to $0.018$.}
@@ -205,30 +214,34 @@ error of the window fit for each channel, and the ratio of the two.
 
 \begin{table}[htbp]
 \centering
-\caption{Channel responses per true edge (20 edges per cell, one realization).
-$\sigma_a$, $\sigma_\lambda$: window-fit standard errors.}
+\caption{Channel responses per true edge: 66 edges per cell, pooled over twelve
+realizations. The parenthesised figure is the standard deviation of the per-edge
+mean across realizations; the ratio columns are computed from the pooled means,
+not from per-realization ratios, which are far noisier. $\sigma_a$,
+$\sigma_\lambda$: window-fit standard errors. Every entry here is reproducible
+from a fixed seed.}
 \label{tab:resp}
 \footnotesize
 \begin{tabular}{c c cccccc}
 \toprule
 $C$ & $\sbb$ & $\Delta a$ & $\Delta\lambda$ & $\sigma_a$ & $\sigma_\lambda$ & $\Delta a/\Delta\lambda$ & SNR ratio\\
 \midrule
-0.05 & 0 & 0.1005 & 0.00146 & 0.2265 & 0.2864 & 69.0 & 87.2\\
-0.05 & 1 & 0.0913 & 0.00270 & 0.0854 & 0.1080 & 33.9 & 42.8\\
-0.10 & 0 & 0.1890 & 0.00367 & 0.2262 & 0.2860 & 51.5 & 65.1\\
-0.10 & 1 & 0.1664 & 0.00605 & 0.0840 & 0.1062 & 27.5 & 34.8\\
-0.20 & 0 & 0.3418 & 0.00581 & 0.2258 & 0.2855 & 58.9 & 74.5\\
-0.20 & 1 & 0.2833 & 0.00760 & 0.0813 & 0.1028 & 37.3 & 47.1\\
-0.30 & 0 & 0.4801 & 0.00791 & 0.2258 & 0.2856 & 60.7 & 76.8\\
-0.30 & 1 & 0.3939 & 0.00844 & 0.0790 & 0.0999 & 46.7 & 59.0\\
-0.40 & 0 & 0.5810 & 0.00945 & 0.2252 & 0.2848 & 61.5 & 77.7\\
-0.40 & 1 & 0.5234 & 0.00850 & 0.0769 & 0.0973 & 61.5 & 77.8\\
-0.50 & 0 & 0.5735 & 0.00958 & 0.2247 & 0.2842 & 59.9 & 75.7\\
-0.50 & 1 & 0.5370 & 0.00765 & 0.0761 & 0.0962 & 70.2 & 88.8\\
-0.60 & 0 & 0.5859 & 0.01045 & 0.2239 & 0.2832 & 56.1 & 70.9\\
-0.60 & 1 & 0.6208 & 0.00760 & 0.0758 & 0.0959 & 81.7 & 103.3\\
-1.00 & 0 & 0.6093 & 0.01007 & 0.2214 & 0.2800 & 60.5 & 76.5\\
-1.00 & 1 & 0.7283 & 0.01020 & 0.0749 & 0.0948 & 71.4 & 90.2\\
+0.05 & 0 & $0.1277$ ($0.0764$) & $0.00206$ & $0.2270$ & $0.2871$ & 61.9 & 78.3\\
+0.05 & 1 & $0.1942$ ($0.2188$) & $0.00263$ & $0.0912$ & $0.1153$ & 73.9 & 93.5\\
+0.10 & 0 & $0.2387$ ($0.1231$) & $0.00438$ & $0.2268$ & $0.2868$ & 54.4 & 68.8\\
+0.10 & 1 & $0.3170$ ($0.3332$) & $0.00476$ & $0.0895$ & $0.1132$ & 66.6 & 84.2\\
+0.20 & 0 & $0.4029$ ($0.1924$) & $0.00790$ & $0.2268$ & $0.2868$ & 51.0 & 64.5\\
+0.20 & 1 & $0.4085$ ($0.4019$) & $0.00579$ & $0.0868$ & $0.1097$ & 70.6 & 89.2\\
+0.30 & 0 & $0.4991$ ($0.2598$) & $0.01056$ & $0.2268$ & $0.2868$ & 47.2 & 59.7\\
+0.30 & 1 & $0.5771$ ($0.7186$) & $0.00650$ & $0.0848$ & $0.1073$ & 88.8 & 112.3\\
+0.40 & 0 & $0.5965$ ($0.2782$) & $0.01249$ & $0.2261$ & $0.2859$ & 47.7 & 60.4\\
+0.40 & 1 & $0.5782$ ($0.4956$) & $0.00730$ & $0.0834$ & $0.1055$ & 79.2 & 100.1\\
+0.50 & 0 & $0.6398$ ($0.2774$) & $0.01374$ & $0.2256$ & $0.2852$ & 46.6 & 58.9\\
+0.50 & 1 & $0.6239$ ($0.4112$) & $0.00788$ & $0.0811$ & $0.1026$ & 79.1 & 100.1\\
+0.60 & 0 & $0.6745$ ($0.2870$) & $0.01632$ & $0.2251$ & $0.2847$ & 41.3 & 52.3\\
+0.60 & 1 & $0.6917$ ($0.3983$) & $0.00724$ & $0.0790$ & $0.0999$ & 95.6 & 120.9\\
+1.00 & 0 & $0.7255$ ($0.3159$) & $0.02108$ & $0.2230$ & $0.2820$ & 34.4 & 43.5\\
+1.00 & 1 & $0.8347$ ($0.5366$) & $0.00949$ & $0.0752$ & $0.0951$ & 88.0 & 111.3\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -528,19 +541,51 @@ be fitting.
 
 \begin{table}[htbp]
 \centering
-\caption{Gate at $N\!=\!10$, threshold $0.1$, two seeds per cell.}
+\caption{Gate at $N\!=\!10$, threshold $0.1$, twelve seeds per cell. The
+parenthesised figure is the standard deviation of $\mathrm{det}_S$ across seeds;
+the thinnest margin in the table is $0.002$, at $C\!=\!0.2$ under colored
+noise.}
 \label{tab:n10}
 \small
 \begin{tabular}{cc cccc cc c}
 \toprule
 $C$ & $\sbb$ & F1$_T$ & F1$_S$ & $\mathrm{det}_T$ & $\mathrm{det}_S$ & pick & better & \\
 \midrule
-0.2 & 0 & 0.845 & 0.244 & 0.317 & 0.083 & $T$ & $T$ & OK\\
-0.2 & 1 & 0.455 & 0.262 & 0.789 & 0.100 & $S$ & $T$ & miss\\
-0.4 & 0 & 0.666 & 0.818 & 0.472 & 0.322 & $S$ & $S$ & OK\\
-0.4 & 1 & 0.408 & 0.557 & 0.906 & 0.206 & $S$ & $S$ & OK\\
-0.6 & 0 & 0.575 & 0.655 & 0.578 & 0.461 & $S$ & $S$ & OK\\
-0.6 & 1 & 0.393 & 0.544 & 0.950 & 0.339 & $S$ & $S$ & OK\\
+0.2 & 0 & 0.879 & 0.202 & 0.329 & $0.061$ ($0.025$) & $T$ & $T$ & OK\\
+0.2 & 1 & 0.488 & 0.266 & 0.799 & $0.098$ ($0.048$) & $T$ & $T$ & OK\\
+0.4 & 0 & 0.667 & 0.809 & 0.518 & $0.320$ ($0.071$) & $S$ & $S$ & OK\\
+0.4 & 1 & 0.447 & 0.552 & 0.890 & $0.225$ ($0.068$) & $S$ & $S$ & OK\\
+0.6 & 0 & 0.619 & 0.681 & 0.577 & $0.481$ ($0.074$) & $S$ & $S$ & OK\\
+0.6 & 1 & 0.425 & 0.582 & 0.949 & $0.408$ ($0.131$) & $S$ & $S$ & OK\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{The same frozen rule on five couplings that appear nowhere in the
+grid that set the threshold. Twelve seeds per cell, threshold $1/N\!=\!0.2$
+fixed in advance. Both misses sit on the boundary, in the two different
+ways a threshold rule can fail: at $C\!=\!0.35$ the spectral branch clears the
+cut by $0.008$ ($0.208$ against $0.200$) and then loses $0.15$ F1 to the branch
+it displaced, while at $C\!=\!0.80$ the two branches declare the same mean
+number of edges ($0.429$ each) and the tie-break alone decides.}
+\label{tab:oos}
+\small
+\begin{tabular}{cc cccc cc c}
+\toprule
+$C$ & $\sbb$ & $\mathrm{det}_T$ & $\mathrm{det}_S$ & F1$_T$ & F1$_S$ & pick & better & \\
+\midrule
+0.15 & 0 & $0.321$ & $0.050$ & $0.926$ & $0.134$ & $T$ & $T$ & OK\\
+0.15 & 1 & $0.700$ & $0.092$ & $0.567$ & $0.161$ & $T$ & $T$ & OK\\
+0.35 & 0 & $0.358$ & $0.208$ & $0.872$ & $0.720$ & $S$ & $T$ & miss\\
+0.35 & 1 & $0.771$ & $0.183$ & $0.528$ & $0.508$ & $T$ & $T$ & OK\\
+0.45 & 0 & $0.392$ & $0.296$ & $0.834$ & $0.939$ & $S$ & $S$ & OK\\
+0.45 & 1 & $0.825$ & $0.208$ & $0.500$ & $0.608$ & $S$ & $S$ & OK\\
+0.70 & 0 & $0.425$ & $0.358$ & $0.790$ & $0.875$ & $S$ & $S$ & OK\\
+0.70 & 1 & $0.858$ & $0.367$ & $0.485$ & $0.735$ & $S$ & $S$ & OK\\
+0.80 & 0 & $0.429$ & $0.429$ & $0.785$ & $0.793$ & $T$ & $S$ & miss\\
+0.80 & 1 & $0.888$ & $0.354$ & $0.473$ & $0.724$ & $S$ & $S$ & OK\\
 \bottomrule
 \end{tabular}
 \end{table}

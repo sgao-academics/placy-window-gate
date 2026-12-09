@@ -36,11 +36,14 @@ experiments/        the run drivers and the shared libraries
   run_selector.py     phase diagram + gate candidates      -> Table I, supplement S2/S6
   run_channel.py      channel analysis, four statistics     -> supplement S4
   run_response.py     per-edge intercept/slope response     -> Fig. 1(c), supp. S3
-  run_fpr.py          calibration grid                      -> Fig. 2(a), supp. S4
+  run_fpr.py          calibration grid                      -> Fig. 2(a), supp. S7
   run_equiv.py        p-value reimplementation vs reference -> supp. S1
-  run_nscaling.py     N=10 dimension check                  -> supp. S5
-  run_real.py         CausalRivers Danube chain             -> Fig. 2(c), supp. S6
-  aqi/run_aqi.py      AQI-36, 36 stations, swept graph      -> supp. S7, Fig. S1
+  run_nscaling.py     N=10 dimension check, two seeds        -> supp. S10
+  run_response_ext.py channel response, 12 realizations      -> supp. S4 (sd column)
+  run_nscaling_ext.py N=10 check, 12 seeds per cell          -> supp. S5
+  run_selector_ext.py five couplings absent from the grid    -> supp. S11 (out of sample)
+  run_real.py         CausalRivers Danube chain             -> Fig. 2(c), supp. S12
+  aqi/run_aqi.py      AQI-36, 36 stations, swept graph      -> supp. S13/S14, Fig. S1
   aqi/build_missing_variants.py
                       missing-data arms: 2 rates x interp / forward fill / MICE
                                                            -> supp. S7
@@ -100,7 +103,10 @@ python analysis/analyze_selector.py        # gate evaluation, Table II
 python experiments/run_channel.py          # four test statistics
 python experiments/run_response.py         # per-edge channel responses
 python experiments/run_fpr.py              # calibration grid
-python experiments/run_nscaling.py         # N = 10 check
+python experiments/run_nscaling.py         # N = 10 check, 2 seeds
+python experiments/run_nscaling_ext.py     # N = 10 check, 12 seeds (the paper's count)
+python experiments/run_response_ext.py     # channel response over 12 realizations
+python experiments/run_selector_ext.py     # the frozen rule on unseen couplings
 python experiments/run_real.py             # Danube chain
 ```
 
@@ -159,3 +165,29 @@ three columns come from the same generator and seeds and are stored in
 `results/e1_lsweep.json`.  The `C = 0.4` cell was added in revision because it is
 the cell nearest the crossing, and its sign flips across windows in both noise
 colours, which is what a cell sitting on the crossing should look like.
+
+
+## What the extra runs settle
+
+Three checks were added after review, all of them cheap and all of them answering a
+specific objection rather than adding coverage:
+
+- **The channel response, over twelve realizations** (`run_response_ext.py`). The
+  headline shift used to come from four realizations pooled. Twelve gives the same
+  direction with a spread attached, which is what the table now prints in
+  parentheses. The generator draws one coloured series *per variable*; sharing a
+  single state across the five suppresses the effect by an order of magnitude, so
+  the sd column only reproduces when that detail is right.
+- **The N=10 check on twelve seeds** (`run_nscaling_ext.py`). On two seeds the one
+  disagreement sat exactly on the `1/N` cut, which is a coin landing on its edge
+  rather than a result. Twelve seeds resolve the cell and the rule is right in all
+  six.
+- **The frozen rule on five couplings that appear nowhere in the grid that set the
+  threshold** (`run_selector_ext.py`): 0.15, 0.35, 0.45, 0.70, 0.80, both colours,
+  twelve seeds each. Eight of ten cells and 103 of 120 seed-level decisions, with
+  both misses on the boundary — one clears the cut by 0.008, the other is an exact
+  tie in the edge count. This is a sanity check, not a second confirmatory test:
+  the confirmatory result is the 15 of 16 cells in the paper.
+
+`tools/check_numbers.py` covers all three, so a change in the paper that these runs
+do not support fails the check.

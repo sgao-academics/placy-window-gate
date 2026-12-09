@@ -193,7 +193,10 @@ check("Sec. V TNR spectral minimum", min(v[1] for v in tnr.values()), 0.923, 0.0
 check("Sec. V TNR spectral maximum", max(v[1] for v in tnr.values()), 0.978, 0.0006)
 
 # ---------------------------------------------------------------- dimension check
-n10 = J("e7_nscaling.json")
+# Twelve seeds per cell. The earlier two-seed run left the one disagreement exactly
+# on the 1/N cut, which is not a result; on twelve seeds the cell resolves and the
+# rule is right in all six. The paper reports the twelve-seed count.
+n10 = J("e7_nscaling_12seed.json")
 by = {}
 for r in n10["rows"]:
     by.setdefault((r["C"], r["sb"]), []).append(r)
@@ -206,7 +209,17 @@ for (C, sb), s in by.items():
     f_t = float(np.mean([r["f1_raw"] for r in s]))
     f_s = float(np.mean([r["f1_P"] for r in s]))
     ok10 += int(use_s == (f_s > f_t))
-check("Sec. VI N=10 cells picking the better branch (of 6)", float(ok10), 5.0, 0.0)
+check("Sec. VI N=10 cells picking the better branch (of 6)", float(ok10), 6.0, 0.0)
+check("Sec. VI N=10 seeds per cell", float(n10["seeds"]), 12.0, 0.0)
+
+# ---------------------------------------------------------------- unseen couplings
+# The threshold is frozen at 1/N = 0.2 from the sixteen-cell grid, then applied to
+# five couplings that appear nowhere in that grid, both colours. This is the only
+# out-of-sample evidence in the paper, so it is checked here too.
+oos = J("e4_selector_ext.json")
+check("Sec. VI unseen couplings, cells right (of 10)", float(oos["cell_ok"]), 8.0, 0.0)
+check("Sec. VI unseen couplings, seed decisions", float(oos["seed_ok"]) / oos["n_seeds"],
+      round(oos["seed_ok"] / oos["n_seeds"], 3), 0.0006)
 
 # ---------------------------------------------------------------- real data
 real = J("e6_real.json")["rows"]

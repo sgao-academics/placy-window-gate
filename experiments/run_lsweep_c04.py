@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Add the C=0.4 column to the window-length sweep.
 
-The reviewer's point is that the crossing sits between 0.4 and 0.5, which is
-exactly the cell Table S3 omits.  Everything here is copied from
+The crossing sits between 0.4 and 0.5, and that is exactly the cell Table S3
+omits, so the column is added here rather than left out of the table.  Everything here is copied from
 run_lsweep.py -- same generator, same seeds, same settings -- and only the
 coupling list changes, so the new column is comparable with the existing six.
 
@@ -15,13 +15,16 @@ import time
 
 import numpy as np
 
-sys.path.insert(0, r"D:\PLaCy_TSCausal\02_code\placy\src")
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+_HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(_HERE))
+
+import paths  # noqa: E402
+paths.add_import_paths(here=_HERE)
 
 from featlib import extract, variance_decomposition  # noqa: E402
 
-OUT = r"D:\PLaCy_TSCausal\05_results"
-LOG = r"D:\PLaCy_TSCausal\_logs\e1_lsweep_c04.log"
+OUT = paths.RESULTS
+LOG = paths.log_path("e1_lsweep_c04.log")
 os.makedirs(OUT, exist_ok=True)
 _fh = open(LOG, "w", encoding="utf-8")
 
