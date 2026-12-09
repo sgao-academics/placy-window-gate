@@ -6,6 +6,9 @@
 \usepackage{float}
 \usepackage{graphicx}
 \usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Supplementary Material for A Detectability Boundary and a Parameter-Free Gate for Spectral Causal Discovery in Time Series},
+            pdfauthor={Shuaidong Gao}}
+
 \onecolumn
 
 \renewcommand{\thesection}{S\arabic{section}}
@@ -16,22 +19,25 @@
 
 \begin{document}
 
-\title{Supplementary Material for\\Where Do Power-Law Spectral Features Help?\\
-A Detectability Boundary and a Parameter-Free Gate for Spectral Causal Discovery}
+\title{Supplementary Material for\\
+A Detectability Boundary and a Parameter-Free Gate for Spectral Causal Discovery
+in Time Series}
 \author{\IEEEauthorblockN{Shuaidong Gao}
 \IEEEauthorblockA{Chongqing Institute of Foreign Studies, Chongqing, China\\
 gaoshuaidong@stu.cqifs.edu.cn}}
 \maketitle
 
 \begin{abstract}
-This supplement carries the material the five-page manuscript cannot: the exact
-settings behind the three text--code discrepancies, the full phase diagram with
-specificity and sensitivity alongside F1, the per-edge channel responses, the
-eight-level calibration grid, the gate's per-cell and per-window logs, the
-$N\!=\!10$ replication, a note on the related literature we read but did not
-adopt, and a second real network of 36 air-quality stations on which the reference
-graph is swept: there the $F_1$ ranking of the two branches reverses, while their
-detection-specificity signature does not. Every number here was recomputed from the per-seed records in
+This supplement carries the material the manuscript cannot: the exact settings behind
+the three text--code discrepancies and the two injection mechanisms they separate, the
+full phase diagram with specificity and sensitivity alongside F1, the window-length
+sweep, the per-edge channel responses with the five-statistic comparison, a univariate
+baseline that separates the channel from the estimation budget, the eight-level
+calibration grid, the gate's per-cell and per-window logs including its accuracy split
+by noise colour, the $N\!=\!10$ replication, a note on the related literature we read
+but did not adopt, and a second real network of 36 air-quality stations on which the
+reference graph is swept: there the $F_1$ ranking of the two branches reverses, while
+their detection-specificity signature does not. Every number here was recomputed from the per-seed records in
 \texttt{05\_results/} rather than copied from a summary, so that the two can be
 checked against each other.
 \end{abstract}
@@ -66,6 +72,18 @@ Injection point & inside Eq.~(1) & after the recursion & after \\
 With the code defaults throughout we reproduce the two reference cells of the
 original paper within $0.02$: F1 $=0.16$ against a published $0.14$, and
 $0.74$ against $0.73$.
+
+The two injection points are not equivalent mechanisms, and we do not claim that
+they are. Injecting inside the recursion passes the coupling through the same
+discretisation as the noise, so the added term is filtered by the target's own
+dynamics before it acts; injecting after the recursion adds a realized copy of the
+source to an already-realized trajectory. Under the in-recursion form the spectral
+branch reaches F1 $=0.13$ at $C\!=\!0.5$ and does not lead the time-domain branch at
+any coupling we scanned, so the boundary reported in the main text does not exist
+under that convention. Every synthetic result in this paper is for the post-hoc
+form, because that is what the released entry script runs. Sec.~II-B of the main
+text states the same condition; it is repeated here so that a reader who checks only
+the supplement does not have to infer it.
 
 \subsection{The non-reproducible default}
 The colored-noise component is drawn through a library call that, left at its
@@ -126,6 +144,59 @@ $C$ & $\sbb$ & $T$ & $S$ & $T$ & $S$ & $T$ & $S$ & $T$ & $S$\\
 \end{tabular}
 \end{table}
 
+\subsection{What the crossing depends on: the window length}
+\label{sec:lwin}
+Every response-to-noise ratio in Fig.~1(c) of the main text is divided by the
+window-fit standard error, and that error falls roughly as $l^{-1/2}$, so the window
+length $l$ is the one setting that could reduce the boundary to a mirror of a
+hyperparameter. Table~\ref{tab:lwin} sweeps it from $30$ to $500$ at three couplings
+with 20 seeds.
+
+\begin{table}[htbp]
+\centering
+\caption{$\Delta$F1, spectral minus time, against the window length $l$. Mean over 20
+seeds; positive entries are cells where the spectral branch leads. $L\!=\!5000$,
+stride $1$; the effective number of independent windows $L/l$ falls from $167$ at
+$l\!=\!30$ to $10$ at $l\!=\!500$. $C\!=\!0.4$ was added after the first submission:
+it is the cell nearest the crossing, and its sign flips across windows in both noise
+colours. The seed block is the twenty-seed one of Table~\ref{tab:univar}, not the
+twelve of the main text's Table~1, so a cell can differ from the phase diagram by up
+to $0.018$.}
+\label{tab:lwin}
+\footnotesize
+\begin{tabular}{c cc cc cc cc}
+\toprule
+& \multicolumn{2}{c}{$C\!=\!0.2$} & \multicolumn{2}{c}{$C\!=\!0.3$} & \multicolumn{2}{c}{$C\!=\!0.4$} & \multicolumn{2}{c}{$C\!=\!0.5$}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+$l$ & $\sbb\!=\!0$ & $\sbb\!=\!1$ & $\sbb\!=\!0$ & $\sbb\!=\!1$ & $\sbb\!=\!0$ & $\sbb\!=\!1$ & $\sbb\!=\!0$ & $\sbb\!=\!1$\\
+\midrule
+30  & $-0.872$ & $-0.365$ & $-0.519$ & $-0.162$ & $-0.024$ & $+0.025$ & $+0.064$ & $+0.192$\\
+50  & $-0.802$ & $-0.290$ & $-0.501$ & $-0.220$ & $-0.017$ & $+0.028$ & $+0.091$ & $+0.138$\\
+80  & $-0.712$ & $-0.258$ & $-0.329$ & $-0.169$ & $+0.018$ & $-0.023$ & $+0.089$ & $+0.052$\\
+120 & $-0.838$ & $-0.337$ & $-0.283$ & $-0.170$ & $-0.008$ & $+0.002$ & $+0.081$ & $+0.064$\\
+200 & $-0.651$ & $-0.329$ & $-0.254$ & $-0.125$ & $+0.016$ & $-0.020$ & $+0.066$ & $+0.072$\\
+300 & $-0.575$ & $-0.321$ & $-0.329$ & $-0.172$ & $-0.093$ & $-0.039$ & $-0.005$ & $+0.044$\\
+500 & $-0.639$ & $-0.344$ & $-0.376$ & $-0.183$ & $-0.131$ & $-0.120$ & $-0.016$ & $-0.039$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two effects appear, with opposite signs, and together they rule out the simple story.
+Where coupling is weak ($C\!=\!0.2$) a longer window helps the spectral branch: under
+white noise its F1 rises from $0.05$ at $l\!=\!30$ to $0.35$ at $l\!=\!300$, and the
+deficit against the time-domain branch shrinks from $0.87$ to $0.58$. Where coupling is
+strong ($C\!=\!0.5$) a longer window hurts it: F1 falls from $0.93$ to $0.82$ between
+$l\!=\!50$ and $l\!=\!500$, and the margin over the time-domain branch goes from $+0.09$
+to $-0.02$ once $l\!\ge\!300$. An $l^{-1/2}$ argument applied to the weak-coupling cell
+alone would predict that a long enough window makes the spectral branch win everywhere.
+The strong-coupling cell shows it does not: the same averaging that sharpens the
+intercept estimate also blurs the lag structure the target-side slope is meant to carry.
+
+The crossing therefore does not drift downward as the window lengthens. It drifts
+upward, because the high-coupling end fails first. Over $l\!\in\![50,200]$ both signs
+are stable and the crossing stays where the main text puts it; beyond that it moves,
+which is why the main text quotes the crossing for $l\!=\!50$ rather than as a constant.
+
 \section{Per-Edge Channel Responses}
 \label{sec:s3}
 
@@ -182,33 +253,55 @@ intercept is $90$ times larger, and across the colored grid the two channels
 differ by $35$--$103\times$.
 
 \subsection{Which channel to test}
-Table~\ref{tab:variants} runs the same cells with four test statistics: the time
-domain, the slope alone, the intercept alone, and the two jointly. The pattern
-answers the obvious objection to the main text's argument. If the boundary were
-only an artefact of testing the slope, adding the intercept should remove it. It
-does not: at $C\!\le\!0.2$ the joint test is as starved as the slope-only one
-(F1 $\le0.30$ in both noise regimes), and only from $C\!=\!0.5$ upward does it
-approach the full spectral descriptor. The mismatch belongs to the representation,
-not to the choice of statistic.
+Table~\ref{tab:variants} runs the same cells with five statistics: the time domain,
+the slope alone, the intercept alone, the two jointly, and the released
+configuration itself. Three readings matter, and only the third is the one the main
+text's argument needs.
 
-One cell resists ordering. At $C\!=\!0.3$ under white noise the published
-statistic averages $0.41$ against $0.59$ for the slope-only column, but the spread
-over the eight seeds is $0.33$ and $0.24$ and one seed drives it to $0$, so that
-ranking is not resolved. What the argument rests on is sharper elsewhere: at
-$C\!=\!0.05$ and $C\!=\!0.1$ the published statistic is above the slope-only column
-($0.16$ and $0.11$ against $0.00$ and $0.00$), which is what a nuisance intercept
-buys; what no variant buys is a shift of the crossing.
+\emph{The released configuration is not the joint test.} It reads the target
+through $\lambda_j$ alone and the source through both $\lambda_i$ and $a_i$
+(Sec.~II-B of the main text). The fifth column therefore departs from the fourth
+wherever the source's level carries information the target's slope cannot express:
+the two are close at strong coupling ($0.945$ against $0.908$ at $C\!=\!0.5$ under
+white noise) and apart at weak coupling ($0.156$ against $0.036$ at $C\!=\!0.05$).
+Describing the released statistic as a joint $(a,\lambda)$ test and describing it as a
+slope-only test therefore misread it in opposite directions---the first overstates
+what the target side sees, the second understates what the source side says.
+
+\emph{Adding the intercept does not remove the boundary, but it is not free.} If the
+boundary were an artefact of testing the slope, the joint test would close it; it
+does not, since every spectral column that leads at $C\!=\!0.5$ sits far below the
+time-domain branch at $C\!\le\!0.2$. What the column does show is a price. At
+$C\!\le\!0.3$ the joint test lies below the intercept-only column in six of eight
+cells, by up to $0.117$ ($C\!=\!0.3$, colored), while at $C\!\ge\!0.4$ it lies above
+it in four of eight. Two trajectory columns plus ten lags inside a window of $50$ cost
+degrees of freedom; the cost is paid where the signal is smallest and repaid where it
+is larger. Conditioning is a trade whose sign depends on how much signal there is to
+condition on, which is why the same repair helps at one end of the grid and hurts at
+the other.
+
+\emph{No variant moves the crossing.} The cells that decide it are $C\!\in\!\{
+0.3,0.4,0.5\}$. At $C\!=\!0.4$ under white noise the time-domain branch and all four
+spectral columns arrive within $0.07$ of one another ($0.838$ against
+$0.844$--$0.909$); at $C\!=\!0.5$ every spectral column except the intercept-only one
+leads by $0.10$ to $0.15$. What changes between columns is the height of the curve, not
+the location of the crossing. One cell resists ordering: at $C\!=\!0.3$ under white
+noise the released statistic averages $0.41$ against $0.59$ for the slope-only column,
+the spread over the eight seeds is $0.33$ and $0.24$, and one seed drives it to $0$.
+That ranking is not resolved and we do not build on it.
 
 \begin{table}[htbp]
 \centering
 \caption{F1 by test statistic, mean over the eight seeds of the channel run. The
-time-domain column is a different seed block from Table~\ref{tab:full} (eight
-seeds against twelve) and agrees with it to within $0.026$ on every cell.}
+time-domain column is a different seed block from Table~\ref{tab:full} (eight seeds
+against twelve) and agrees with it to within $0.026$ on every cell. ``Full spectral''
+is the released configuration: target column $\lambda_j$, source columns $\lambda_i$
+and $a_i$, tested jointly.}
 \label{tab:variants}
 \footnotesize
 \begin{tabular}{ccc cccc}
 \toprule
-$C$ & $\sbb$ & time domain & slope $\lambda$ & intercept $a$ & joint $(a,\lambda)$ & full spectral\\
+$C$ & $\sbb$ & time domain & slope $\lambda$ & intercept $a$ & joint $(a,\lambda)$ & released\\
 \midrule
 0.05 & 0 & 0.679 & 0.000 & 0.083 & 0.036 & 0.156\\
 0.05 & 1 & 0.498 & 0.230 & 0.224 & 0.181 & 0.234\\
@@ -218,13 +311,67 @@ $C$ & $\sbb$ & time domain & slope $\lambda$ & intercept $a$ & joint $(a,\lambda
 0.20 & 1 & 0.535 & 0.184 & 0.287 & 0.266 & 0.154\\
 0.30 & 0 & 0.910 & 0.587 & 0.658 & 0.659 & 0.407\\
 0.30 & 1 & 0.529 & 0.467 & 0.426 & 0.309 & 0.354\\
+0.40 & 0 & 0.838 & 0.909 & 0.844 & 0.895 & 0.851\\
+0.40 & 1 & 0.487 & 0.597 & 0.577 & 0.453 & 0.521\\
 0.50 & 0 & 0.799 & 0.895 & 0.785 & 0.908 & 0.945\\
 0.50 & 1 & 0.492 & 0.672 & 0.565 & 0.571 & 0.666\\
+0.60 & 0 & 0.786 & 0.878 & 0.782 & 0.840 & 0.912\\
+0.60 & 1 & 0.459 & 0.708 & 0.678 & 0.656 & 0.672\\
 1.00 & 0 & 0.750 & 0.759 & 0.689 & 0.738 & 0.758\\
 1.00 & 1 & 0.454 & 0.740 & 0.644 & 0.639 & 0.710\\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\subsection{Intercept alone, without the autoregressive terms}
+\label{sec:univar}
+The comparison above mixes two things: which channel is read, and whether the
+target's own past enters the regression. To separate them we drop the
+autoregressive terms and regress the target channel on ten lags of the source alone,
+once with $\lambda$ as the target and once with $a$ (Table~\ref{tab:univar}). This is
+a diagnostic, not a repair: on an autocorrelated descriptor, removing the target's own
+lags invites false edges, and both versions stay far below the time-domain branch.
+
+\begin{table}[htbp]
+\centering
+\caption{Univariate baseline: target channel regressed on ten lags of the source
+channel, no autoregressive terms. Mean over the eight seeds. The last column repeats
+the released statistic from Table~\ref{tab:variants} for comparison.}
+\label{tab:univar}
+\footnotesize
+\begin{tabular}{cc ccc}
+\toprule
+$C$ & $\sbb$ & $\lambda$ only, no AR & $a$ only, no AR & released (with AR)\\
+\midrule
+0.05 & 0 & 0.271 & 0.367 & 0.156\\
+0.05 & 1 & 0.144 & 0.351 & 0.234\\
+0.10 & 0 & 0.289 & 0.349 & 0.109\\
+0.10 & 1 & 0.155 & 0.412 & 0.144\\
+0.20 & 0 & 0.267 & 0.485 & 0.098\\
+0.20 & 1 & 0.253 & 0.363 & 0.154\\
+0.30 & 0 & 0.408 & 0.590 & 0.407\\
+0.30 & 1 & 0.291 & 0.357 & 0.354\\
+0.40 & 0 & 0.585 & 0.603 & 0.851\\
+0.40 & 1 & 0.411 & 0.387 & 0.521\\
+0.50 & 0 & 0.605 & 0.560 & 0.945\\
+0.50 & 1 & 0.559 & 0.411 & 0.666\\
+0.60 & 0 & 0.581 & 0.525 & 0.912\\
+0.60 & 1 & 0.612 & 0.412 & 0.672\\
+1.00 & 0 & 0.516 & 0.485 & 0.758\\
+1.00 & 1 & 0.524 & 0.459 & 0.710\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The pattern separates the two constraints. Under white noise at $C\!=\!0.05$ the
+intercept version reaches $0.37$ against $0.16$ for the released configuration, a
+factor of $2.3$, which locates real level signal in the target's intercept and shows
+that conditioning attenuates it rather than excluding it. The slope version barely
+moves ($0.27$ against $0.16$), which says the opposite for the slope: there is
+nothing there to recover. Neither exceeds the time-domain branch at $0.68$, and by
+$C\!\ge\!0.4$ both drop below the released configuration, whose conditioning has
+become an asset rather than a cost. The representation decides whether the signal
+enters the test; the estimation budget decides how much of it survives.
 
 \section{Calibration Grid}
 \label{sec:s4}
@@ -318,6 +465,16 @@ F1. The $C\!=\!0.4$ colored cell is the one the rule gets right for the wrong
 reason: $\mathrm{det}_S\!=\!0.225$ clears the cut by a hair and the spectral
 branch is ahead by $0.010$.
 
+Grouping the cells by noise colour is the one split this design admits that is not a
+replay. With the threshold and both conditions frozen, the rule is right in seven of the
+eight white-noise cells and in all eight colored cells. The halves are independent
+draws from different regimes and neither was used to choose the cut, so the accuracy
+does not depend on the cells the rule was read from. What the split cannot rule out is
+the reverse direction: the rule was derived with both colours in view, and a
+pre-registered version would have had to be written before the phase diagram existed.
+We state the limitation because the alternative---quoting $15/16$ as if it were an
+out-of-sample score---is the reading the main text is at pains to avoid.
+
 \begin{table}[htbp]
 \centering
 \caption{Gate inputs and decisions, $N\!=\!5$, $1/N\!=\!0.2$. ``OK'' marks cells
@@ -347,6 +504,19 @@ $C$ & $\sbb$ & $\mathrm{det}_T$ & $\mathrm{det}_S$ & $c_1$ & $c_2$ & pick & F1$_
 \bottomrule
 \end{tabular}
 \end{table}
+
+\subsection{Fitting the threshold instead}
+\label{sec:s5fit}
+
+Replacing the $1/N$ cut with a threshold fitted by leave-one-$C$-out
+cross-validation lands near $0.16$ and yields $0.675$ F1, no better than
+always-time at $0.676$. The reason is the width of the corridor between a silent
+branch and a useful one: $\mathrm{det}_S$ is $0.16$ at $C\!=\!0.3$ under colored
+noise, where that branch is useless, and $0.23$ at $C\!=\!0.4$, so a cut fitted on
+one fold is set by the cells that fold happens to contain---held out from
+$C\!=\!0.3$ it scores $0.615$ against $0.703$. A parameter-free rule also matches
+the view of the benchmark it was tested on, namely that methods requiring fewer
+hyperparameters are more likely to succeed in practice.
 
 \subsection{Dimension check}
 Table~\ref{tab:n10} repeats the decision at $N\!=\!10$ (threshold $0.1$) on six
@@ -383,12 +553,14 @@ $C$ & $\sbb$ & F1$_T$ & F1$_S$ & $\mathrm{det}_T$ & $\mathrm{det}_S$ & pick & be
 Table~\ref{tab:windows} is the per-window record behind Sec.~V-C of the main
 text. Windows start every 100 days and are 500 days long, so consecutive windows
 overlap by 400 days; this is why the sign test quoted in the main text is
-described there as descriptive. The gate selects the branch that is better in 5
-of the 12 windows, while agreeing with the aggregate preference. The seven
-windows where it disagrees are not a uniform set: in the five where it keeps the
-spectral branch the time-domain branch is ahead by $0.003$ to $0.117$ F1, i.e.\
-the rule carries the aggregate preference into windows where that preference does
-not hold, not a per-window verdict.
+described there as descriptive. The gate selects the branch that is better in 5 of the
+12 windows, while agreeing with the aggregate preference. Applied window by window it
+loses F1: the branch it selects averages $0.286$ against $0.306$ for always-time, and
+all five windows it hands to the spectral branch are windows where that branch is
+worse, by $0.003$ to $0.117$. The rule carries the aggregate preference into windows
+where it does not hold. What it does not do is improve a single window, and the
+honest summary of the transfer is that the right branch is chosen on average and the
+wrong one locally.
 
 \begin{table}[htbp]
 \centering
@@ -427,8 +599,8 @@ branches survives that choice.
 
 \textbf{Data.}
 Thirty-six air-quality monitoring stations in Beijing, hourly PM$_{2.5}$ for one year
-(8{,}759 steps), from the release accompanying Yi \emph{et al.} (IJCAI 2016), which is the
-dataset the original study cites as AirQuality. Of the entries, $13.25\%$ are missing and
+(8{,}759 steps), from the release accompanying ST-MVL \cite{yi2016stmvl}, the
+imputation benchmark whose masked split the original study cites as AirQuality. Of the entries, $13.25\%$ are missing and
 are filled by linear interpolation in time with edge holding; each station is then
 z-scored. Standardisation is a no-op for this test: the VAR Wald statistic is invariant to
 a per-column positive rescaling, and on this data the p-values move by at most
@@ -611,8 +783,9 @@ The package accompanying this paper contains:
 \item \texttt{oup\_det.py}, the seeded copy of the reference generator described in
 Sec.~\ref{sec:s1}, and \texttt{verify\_det.py}, which asserts its agreement with
 the release at $\sbb\!=\!0$ and its determinism at $\sbb\!=\!1$;
-\item the two branch implementations exactly as run, including the AIC order
-selection ($1$--$10$) shared by both;
+\item the two branch implementations exactly as run, with the autoregressive order
+fixed at $10$ for both---the reference default---so that neither branch is given a
+fitted order the other is denied;
 \item the six experiment drivers with their configuration blocks: phase
 diagram, channel analysis, calibration, gate evaluation, river transfer, air
 quality;
@@ -629,5 +802,11 @@ from the stored p-value matrices, on the same recomputed-versus-printed footing.
 
 \noindent The supplement and the package are both available at
 \url{https://github.com/sgao-academics/placy-window-gate}.
+
+\begin{thebibliography}{9}
+\footnotesize
+\bibitem{yi2016stmvl} X.~Yi, Y.~Zheng, J.~Zhang, and T.~Li, ``ST-MVL: Filling missing
+values in geo-sensory time series data,'' in \emph{Proc. IJCAI}, 2016, pp.~2704--2710.
+\end{thebibliography}
 
 \end{document}

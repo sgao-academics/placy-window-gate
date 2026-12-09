@@ -150,3 +150,12 @@ first is the one quoted.
 The code in this repository is released under the MIT licence (`LICENSE`). The
 vendored files in `third_party/placy/` remain under their original MIT licence and
 copyright, held by their authors.
+
+
+## Window-length sweep (Table S3)
+
+`experiments/run_lsweep_c04.py` generates the `C = 0.4` pair of columns; the other
+three columns come from the same generator and seeds and are stored in
+`results/e1_lsweep.json`.  The `C = 0.4` cell was added in revision because it is
+the cell nearest the crossing, and its sign flips across windows in both noise
+colours, which is what a cell sitting on the crossing should look like.
