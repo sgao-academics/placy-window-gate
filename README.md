@@ -24,7 +24,19 @@ python tools/check_numbers.py
 
 The script recomputes each printed number from the per-seed records and diffs it
 against the value in the manuscript, one line per number. It exits non-zero if any
-check fails.
+check fails. The current manuscript passes 118/118.
+
+The implementation claim in Section III can be repeated on your own machine:
+
+```bash
+python tools/bench_features.py
+```
+
+It times the reference's per-window `curve_fit` against the closed-form solve in
+`experiments/featlib.py` on the same series, reports the largest disagreement in the
+slope and intercept, and prints the machine it ran on. The agreement is a property of
+the arithmetic and reproduces everywhere; the speed ratio is hardware dependent, and
+the paper quotes 250x on one core of the machine used for the experiments.
 
 ## Layout
 
