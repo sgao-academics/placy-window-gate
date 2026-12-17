@@ -936,7 +936,9 @@ unit-free (``multU'');
 (``betamix'').
 Table~\ref{tab:gen} collects the crossing of each variant and the number of its
 cells on which the gate of Sec.~VI of the main text picks the better branch;
-\texttt{results/e10\_gen.json} carries the per-seed rows.
+\texttt{results/e10\_gen.json} carries the per-seed rows. With the length sweep
+below ($32$ more cells) the section covers $120$ cells at twelve seeds, 1,440 runs
+(\texttt{results/e10b\_len.json}).
 
 \begin{table}[htbp]
 \centering
@@ -957,7 +959,7 @@ mult & multiplicative & 0.27 & $<0.05$ & 15/16 \\
 multU & multiplicative, unit-scaled & 0.35 & 0.30 & 14/16 \\
 lag10 & $\tau\!=\!10$ & $<0.05$ & 0.43 & 8/16 \\
 lag20 & $\tau\!=\!20$ & --- & --- & 14/16 \\
-sb2 & $\sbb\!=\!2$ & --- & --- & 6/8 \\
+sb2 & $\sbb\!=\!2$ & --- & 0.70 & 6/8 \\
 beta3 & $\beta\!=\!3$ & --- & 0.31 & 8/8 \\
 betamix & mixed $\beta$ & --- & 0.45 & 8/8 \\
 \bottomrule
@@ -1009,8 +1011,8 @@ condition sends the decision to it.
 Every decision in Table~\ref{tab:full} thresholds the Wald $p$-value of each of the
 $N(N-1)\!=\!20$ ordered pairs at $\alpha\!=\!0.05$, with no correction across the
 pairs. The standard device for converting such a per-test level into an edge-level
-guarantee is the Benjamini--Hochberg (BH) step-up procedure, which the main text
-cites for exactly that purpose. This section applies it.
+guarantee is the Benjamini--Hochberg (BH) step-up procedure, the reference form of
+the false-discovery-rate control the main text invokes. This section applies it.
 
 \textbf{Inputs.} The same 16 cells, 12 seeds and series as Table~\ref{tab:full},
 recomputed through \texttt{experiments/pvals.py}. At $\alpha\!=\!0.05$ the
