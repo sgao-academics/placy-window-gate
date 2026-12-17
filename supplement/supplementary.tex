@@ -40,7 +40,12 @@ calibration grid, the gate's per-cell and per-window logs including its accuracy
 by noise color, the $N\!=\!10$ replication, the stage-by-stage equivalence check of the re-expressed tests, a phase diagram outside the released generator and one under Benjamini--Hochberg control, a note on the related literature we read
 but did not adopt, and a second real network of 36 air-quality stations on which the
 reference graph is swept: there the $F_1$ ranking of the two branches reverses, while
-their detection-specificity signature does not. Every number here was recomputed from the per-seed records in
+their detection-specificity signature does not. A further block probes the design where
+a reviewer asked it to be probed---non-stationary records, non-linear sources, a second
+generator family, fixed topologies, the coupling grid extended at both ends, a denser
+seed block and $N\!=\!20$---and replays the gate on the air-quality windows, where the
+$1/N$ prior is vacuous and the rule returns the spectral branch in every window; the
+multiplicity check is carried to the calibration grid and the river windows. Every number here was recomputed from the per-seed records in
 \texttt{05\_results/} rather than copied from a summary, so that the two can be
 checked against each other.
 \end{abstract}
@@ -89,7 +94,7 @@ text states the same condition; it is repeated here so that a reader who checks 
 the supplement does not have to infer it.
 
 \subsection{Run budget}\label{sec:budget}
-The totals quoted in the main text decompose as follows. Phase diagram: $16$ cells $\times$ $12$ seeds $=192$. Window sweep: $7$ lengths $\times$ $4$ couplings $\times$ $2$ colors $\times$ $20$ seeds $=1{,}120$. Calibration: $3$ couplings $\times$ $2$ colors $\times$ $20$ seeds $=120$ cells, each scoring $400$ tests, i.e.\ $2{,}400$ null tests. Variants: $16$ cells $\times$ $8$ seeds $=128$. Channel responses: $16$ cells $\times$ $12$ seeds $=192$. Scale check at $N\!=\!10$: $6$ cells $\times$ $12$ seeds $=72$. Unseen-coupling check: $10$ cells $\times$ $12$ seeds $=120$. Sum $=1{,}944$ synthetic runs. Outside the released generator (Sec.~\ref{sec:gen}): seven variants, $16+16+16+16+8+8+8=88$ cells $\times$ $12$ seeds $=1{,}056$; series length, $2$ lengths $\times$ $16$ cells $\times$ $12$ seeds $=384$; together $1{,}440$ runs, and the multiplicity check of Sec.~\ref{sec:bh} re-decides the $192$ phase-diagram series without new runs. Real data: $12$ Danube windows plus $17$ windows $\times$ $6$ protocol settings on the AQI network $=114$ windows.
+The totals quoted in the main text decompose as follows. Phase diagram: $16$ cells $\times$ $12$ seeds $=192$. Window sweep: $7$ lengths $\times$ $4$ couplings $\times$ $2$ colors $\times$ $20$ seeds $=1{,}120$. Calibration: $3$ couplings $\times$ $2$ colors $\times$ $20$ seeds $=120$ cells, each scoring $400$ tests, i.e.\ $2{,}400$ null tests. Variants: $16$ cells $\times$ $8$ seeds $=128$. Channel responses: $16$ cells $\times$ $12$ seeds $=192$. Scale check at $N\!=\!10$: $6$ cells $\times$ $12$ seeds $=72$. Unseen-coupling check: $10$ cells $\times$ $12$ seeds $=120$. Sum $=1{,}944$ synthetic runs. Outside the released generator (Sec.~\ref{sec:gen}): seven variants, $16+16+16+16+8+8+8=88$ cells $\times$ $12$ seeds $=1{,}056$; series length, $2$ lengths $\times$ $16$ cells $\times$ $12$ seeds $=384$; together $1{,}440$ runs, and the multiplicity check of Sec.~\ref{sec:bh} re-decides the $192$ phase-diagram series without new runs. Further probes (Sec.~\ref{sec:r3}): non-stationary variants $5\times16$ cells $\times12$ seeds $=960$; extended coupling $3$ couplings $\times2$ colors $\times12$ seeds $=72$; non-linear sources $192+168+192=552$ (the sign-threshold variant is degenerate at $C\!=\!1$, $24$ seeds); second generator family $2\times192=384$; topology $2\times192=384$; seed densification $4$ cells $\times2$ colors $\times28$ seeds $=224$; $N\!=\!20$, $2$ graphs $\times6$ cells $\times12$ seeds $=144$; together $2{,}720$ runs, bringing the total to $6{,}104$ synthetic runs. The BH re-scoring of Sec.~\ref{sec:bh2} re-scores the $120$ calibration series and the $12$ river windows, and the AQI replay of Sec.~\ref{sec:aqigate} re-scores stored $p$-value matrices, all without new runs. Real data: $12$ Danube windows plus $17$ windows $\times$ $6$ protocol settings on the AQI network $=114$ windows.
 
 \subsection{The non-reproducible default}
 The colored-noise component is drawn through a library call that, left at its
@@ -1070,6 +1075,349 @@ $\mathrm{det}_S$ from $0.238$ to $0.167$, below the $1/N$ prior, and the rule ke
 the time branch. The ordering of the branches, the crossing as a boundary, and the
 gate's advantage over always-time all survive the correction; the corrected numbers
 are the ones quoted in Sec.~V of the main text.
+
+\section{Further probes outside the reference design}
+\label{sec:r3}
+
+Sec.~\ref{sec:gen} varied the settings of the released generator. This section varies
+what a reviewer named separately: non-stationarity of the record, the range of the
+coupling, the form of the source function, the family the dynamics belong to, the
+topology of the truth graph, the dimension, and the size of the seed block. Unless
+stated, a variant keeps the design of Table~\ref{tab:full}: $N\!=\!5$, $L\!=\!5000$,
+lag $5$, $p_e\!=\!0.5$, the sixteen cells
+($C\!\in\!\{0.05,\dots,1.0\}\!\times\!\sbb\!\in\!\{0,1\}$) and twelve seeds, and the
+branches are the released \texttt{granger} and \texttt{PLACy} with the threshold at
+$0.05$ inside. The driver is \texttt{experiments/run\_r3.py}; the per-seed rows are
+\texttt{results/e11\_rows.jsonl} ($2{,}720$ runs).
+
+\begin{table}[htbp]
+\centering
+\caption{Twelve variants, one change at a time, on the sixteen-cell design of
+Table~\ref{tab:full}. $C^\ast$ white and colored are the zero crossings of the mean
+$\Delta$F1 over the eight couplings; a dash means the sign does not pass from
+negative to positive anywhere on the grid (the text gives the sign). Gate: cells, out
+of the number run, on which the rule of Sec.~VI picks the better branch.
+$^{a}$At $C\!=\!1$ the multiplicative sign factor is $0$ or $2$ and a zero factor
+zeroes the target series; all 24 seeds degenerate there, so the cell is not
+evaluable and the gate count is over $14$ cells. $^{b}$The released truth graph is a
+random upper-triangular DAG whose expected density at $p_e\!=\!0.5$ is $0.25$; the
+ring has 5 edges of 20, the chain 4.}
+\label{tab:r3var}
+\footnotesize
+\begin{tabular}{l l cc c}
+\toprule
+Variant & Change & $C^\ast$ white & $C^\ast$ colored & gate\\
+\midrule
+break on   & $C$ switched on at $t\!=\!L/2$ & 0.59 & 0.44 & 16/16\\
+break off  & $C$ switched off at $t\!=\!L/2$ & --- & 0.89 & 13/16\\
+drift 1 sd & trend $1\,\mathrm{sd}(x_j)$ & 0.41 & 0.37 & 15/16\\
+drift 2 sd & trend $2\,\mathrm{sd}(x_j)$ & 0.42 & 0.39 & 13/16\\
+random walk & unit-root component $1\,\mathrm{sd}(x_j)$ & --- & --- & 14/16\\
+tanh       & additive, $g(x)\!=\!\tanh x$ & 0.94 & --- & 16/16\\
+sign mult  & multiplicative, $g(x)\!=\!\mathrm{sgn}\,x$ & --- & --- & 13/14$^{a}$\\
+square     & additive, $g(x)\!=\!x^2$ & 0.17 & --- & 16/16\\
+AR(2)/VAR(2) & coupled linear Gaussian AR(2) & 0.41 & 0.46 & 14/16\\
+FFT        & spectrum-first Gaussian (white $+$ power law) & 0.54 & 0.41 & 15/16\\
+ring       & truth graph: directed ring, 5 edges$^{b}$ & 0.49 & 0.39 & 15/16\\
+chain      & truth graph: chain, 4 edges & 0.47 & 0.34 & 14/16\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Non-stationarity} (first five rows of Table~\ref{tab:r3var}). A
+coupling switched on at $t\!=\!L/2$ leaves the first half of the record free of any
+effect: the crossing moves from 0.41/0.39 to 0.59/0.44, to the right in both colours,
+and the gate is right in all 16 cells. Switched off at $t\!=\!L/2$ the picture is
+asymmetric: under white noise $\Delta\mathrm{F1}$ stays negative at every coupling
+(from $-0.86$ at $C\!=\!0.2$ to $-0.01$ at $C\!=\!0.6$), so the spectral branch never
+catches up, while under colored noise the crossing moves to 0.89; the gate is right in
+13 cells (all eight colored, five of eight white). A deterministic linear trend of one
+and of two standard deviations per variable shifts the crossing by at most 0.03 (to
+0.41/0.37 and 0.42/0.39): the trend changes the height of the curves, not where they
+cross. A unit-root component of one standard deviation removes the crossing
+altogether: the time-domain branch leads at every coupling in both colours
+($\Delta\mathrm{F1}$ from $-0.82$ to $-0.005$ under white noise, from $-0.13$ to
+$-0.04$ under colored noise); the gate is right in 14 of 16 cells (8/8 colored, 6/8
+white).
+
+\noindent\textbf{Non-linear sources} (rows tanh, sign mult, square). With
+$g(x)\!=\!\tanh x$ the crossing moves to 0.94 under white noise and lies beyond the
+grid under colored noise ($\Delta\mathrm{F1}$ between $-0.20$ and $-0.31$ at every
+$C$); the gate is right in 16 of 16. With a quadratic additive source $g(x)\!=\!x^2$
+the crossing moves the other way, to 0.17, and under colored noise $\Delta\mathrm{F1}$
+is positive throughout ($+0.06$ to $+0.15$); the gate is right in 16 of 16. With the
+thresholded multiplicative source $g(x)\!=\!\mathrm{sgn}\,x$ the time-domain branch
+leads throughout the usable grid ($\Delta\mathrm{F1}$ from $-0.07$ to $-0.38$), the
+gate is right in 13 of 14 cells and the $C\!=\!1$ cell is degenerate: the factor
+$1+C\,g$ is then $0$ or $2$, a zero factor zeroes the target trajectory, and all 24
+seeds yield a constant window on which the released spectral fit raises its
+inhomogeneous-shape error; that cell is reported as not evaluable rather than patched.
+
+\noindent\textbf{A second generator family} (rows AR(2)/VAR(2), FFT). Two generators
+keep the graph draw, the innovation model (white Gaussian plus the power-law
+component) and the post-hoc lag-5 injection of the reference, and change only the
+dynamics. The first is a coupled AR(2)/VAR(2) recursion
+$x_j(t)\!=\!\phi_1 x_j(t\!-\!1)+\phi_2 x_j(t\!-\!2)+\sqrt{dt}\,\eta_j(t)$ with one slow
+root at 0.998 --- the decay the reference OU has at $dt/\tau_c$ --- and one at 0.2; it
+gives crossings 0.41 (white) and 0.46 (colored) and a gate right in 14 of 16 cells.
+The second is spectrum-first: each variable is white noise plus a random-phase series
+whose amplitudes are $f^{-\beta/2}$, with no recursion; it gives 0.54 and 0.41 and a
+gate right in 15 of 16. The crossing is therefore not an artefact of how the OU is
+discretised.
+
+\noindent\textbf{Topology} (rows ring, chain). The reference truth graph is a random
+upper-triangular DAG of expected density $0.25$. Fixing it as a directed ring of five
+edges (density $0.25$) gives 0.49/0.39, and a chain of four edges gives 0.47/0.34;
+the gate is right in 15/16 and 14/16. The boundary survives at a fixed graph of the
+same density; the crossing moves by at most 0.08.
+
+\begin{table}[htbp]
+\centering
+\caption{The coupling grid extended at both ends. $C\!\in\!\{0.02,1.5,2.0\}$ are the
+three new couplings (twelve seeds each, both colours); the $C\!=\!0.05$ and $1.0$
+rows repeat the reference cells for orientation. Mean F1 of the two branches and
+$\Delta\mathrm{F1}$ (spectral minus time).}
+\label{tab:r3cext}
+\footnotesize
+\begin{tabular}{c ccc c ccc}
+\toprule
+& \multicolumn{3}{c}{white noise} & & \multicolumn{3}{c}{colored noise}\\
+\cmidrule(lr){2-4}\cmidrule(lr){6-8}
+$C$ & $T$ & $S$ & $\Delta$ & & $T$ & $S$ & $\Delta$\\
+\midrule
+0.02 & 0.121 & 0.072 & $-0.048$ && 0.401 & 0.213 & $-0.188$\\
+0.05 & 0.673 & 0.104 & $-0.569$ && 0.523 & 0.217 & $-0.306$\\
+1.00 & 0.764 & 0.740 & $-0.024$ && 0.463 & 0.714 & $+0.252$\\
+1.50 & 0.738 & 0.704 & $-0.034$ && 0.447 & 0.664 & $+0.217$\\
+2.00 & 0.732 & 0.684 & $-0.048$ && 0.447 & 0.604 & $+0.157$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Coupling range} (Table~\ref{tab:r3cext}). The grid of the main text
+stops at $C\!=\!1.0$, where the colored lead is still $+0.252$; a reader may ask
+whether the boundary is an interval or only one side of the grid. Adding $C\!=\!0.02$
+below and $1.5$, $2.0$ above leaves the crossing where it was, 0.411 (white) and
+0.394 (colored), with the gate right in 21 of the 22 cells (the white miss is still
+$C\!=\!0.4$). The colored lead peaks at $C\!=\!1.0$ and declines ($+0.217$ at 1.5,
+$+0.157$ at 2.0); under white noise $\Delta\mathrm{F1}$ stays negative at both new
+upper couplings ($-0.034$, $-0.048$), so the re-entry at $C\!=\!1.0$ is not the start
+of a second crossing.
+
+\begin{table}[htbp]
+\centering
+\caption{The gate at $N\!=\!20$ (threshold $1/N\!=\!0.05$) on two topologies, twelve
+seeds per cell. det is the fraction of the $380$ ordered pairs declared as edges.
+``picks'' is the branch the frozen rule returns; ``right'' marks cells where that
+branch has the higher mean F1. The rule picks the spectral branch in all twelve
+cells.}
+\label{tab:r3n20}
+\footnotesize
+\begin{tabular}{l c c cccc cc}
+\toprule
+graph & $\sbb$ & $C$ & $F_1$ time & $F_1$ spec & det time & det spec & picks & right\\
+\midrule
+DAG  & 0 & 0.2 & 0.675 & 0.460 & 0.497 & 0.150 & S & no\\
+DAG  & 0 & 0.4 & 0.542 & 0.569 & 0.684 & 0.520 & S & yes\\
+DAG  & 0 & 0.6 & 0.543 & 0.515 & 0.679 & 0.614 & S & no\\
+DAG  & 1 & 0.2 & 0.461 & 0.313 & 0.844 & 0.136 & S & no\\
+DAG  & 1 & 0.4 & 0.427 & 0.464 & 0.929 & 0.471 & S & yes\\
+DAG  & 1 & 0.6 & 0.420 & 0.448 & 0.948 & 0.659 & S & yes\\
+ring & 0 & 0.2 & 0.651 & 0.095 & 0.110 & 0.054 & S & no\\
+ring & 0 & 0.4 & 0.657 & 0.606 & 0.109 & 0.102 & S & no\\
+ring & 0 & 0.6 & 0.595 & 0.586 & 0.127 & 0.126 & S & no\\
+ring & 1 & 0.2 & 0.144 & 0.106 & 0.678 & 0.078 & S & no\\
+ring & 1 & 0.4 & 0.143 & 0.315 & 0.687 & 0.100 & S & yes\\
+ring & 1 & 0.6 & 0.135 & 0.460 & 0.725 & 0.138 & S & yes\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Dimension} (Table~\ref{tab:r3n20}). The cut is not an artefact of
+$N\!=\!5$: at $N\!=\!10$ the rule is right in all six cells of its check
+(Sec.~\ref{sec:s5}). At $N\!=\!20$ it is not. On the random DAG the crossing is
+0.38/0.36 and on the ring it is not resolved under white noise (0.24 under colored
+noise). The rule is right in five of the twelve cells: the first condition is met in
+all twelve ($\mathrm{det}_S$ runs from 0.054 to 0.659 against $1/N\!=\!0.05$) and
+$\mathrm{det}_T\!>\!\mathrm{det}_S$ in all twelve, so the rule returns the spectral
+branch every time and is right only where the branches separate (colored noise at
+$C\!\ge\!0.4$ on both topologies). At $N\!=\!20$ both detection rates sit far from the
+prior --- $\mathrm{det}_T$ reaches 0.95 --- and the $1/N$ condition no longer
+separates a silent branch from a useful one. This is the failure that
+Sec.~\ref{sec:aqigate} shows in its extreme form.
+
+\begin{table}[htbp]
+\centering
+\caption{The four cells nearest the crossing, re-run to 40 seeds. $\Delta\mathrm{F1}$
+and its paired Wilcoxon $p$ over the seeds, at 12 seeds (Table~\ref{tab:full}) and at
+40 seeds.}
+\label{tab:r3dense}
+\footnotesize
+\begin{tabular}{c cc cc}
+\toprule
+& \multicolumn{2}{c}{white noise} & \multicolumn{2}{c}{colored noise}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+$C$ & $\Delta$F1 (12$\to$40) & $p$ (12$\to$40) & $\Delta$F1 (12$\to$40) & $p$ (12$\to$40)\\
+\midrule
+0.3 & $-0.536 \to -0.441$ & $4.9{\times}10^{-4}\to 4.8{\times}10^{-8}$ & $-0.169\to-0.140$ & $0.052\to 2.6{\times}10^{-3}$\\
+0.4 & $-0.018 \to -0.019$ & $0.65\to 0.53$ & $+0.010\to-0.045$ & $1.00\to 0.35$\\
+0.5 & $+0.143 \to +0.062$ & $9.8{\times}10^{-4}\to 4.2{\times}10^{-3}$ & $+0.170\to+0.123$ & $6.8{\times}10^{-3}\to 5.4{\times}10^{-4}$\\
+0.6 & $+0.140 \to +0.057$ & $9.8{\times}10^{-4}\to 1.1{\times}10^{-2}$ & $+0.164\to+0.198$ & $6.8{\times}10^{-3}\to 1.2{\times}10^{-6}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Seed block} (Table~\ref{tab:r3dense}). The four cells nearest the
+crossing were re-run to 40 seeds. The crossing moves from 0.411 to 0.423 (white) and
+from 0.394 to 0.427 (colored); the colour difference is $-0.004$ with 95\% interval
+$[-0.048,0.059]$ (12 seeds: $+0.02$, $[-0.03,0.08]$), and the gate is right in 3/4
+(white) and 3/4 (colored) of these cells, against 3/4 and 4/4 at 12 seeds: the
+colored $C\!=\!0.4$ cell, $\Delta\mathrm{F1}\!=\!+0.010$ on 12 seeds, turns to $-0.045$
+at 40 while $\mathrm{det}_S$ clears $0.2$, and the rule keeps the spectral branch
+there. The densified block also shows where the
+12-seed estimates are least stable: the white-noise lead at $C\!=\!0.5$ and $0.6$
+falls from $0.14$ to $0.06$, and the colored lead at $C\!=\!0.5$ from $0.17$ to
+$0.12$ (the colored $C\!=\!0.6$ cell rises from $0.16$ to $0.20$). The sign is
+unchanged, and every cell that was significant stays so (the colored $C\!=\!0.3$
+cell, at $p\!=\!0.052$ on 12 seeds, becomes significant at $p\!=\!0.0026$; the two
+$C\!=\!0.4$ cells remain unresolved). The 12-seed numbers are what Table~II of the
+main text reports and what the rest of the paper uses; the denser block confirms the
+boundary and the colour difference, not the size of the lead, and the difference is
+flagged here rather than absorbed.
+
+\section{Multiplicity, continued: the calibration grid and the river windows}
+\label{sec:bh2}
+
+Sec.~\ref{sec:bh} applied Benjamini--Hochberg (BH) control to the phase diagram. The
+same correction is applied here to the two remaining places where per-test decisions
+are quoted: the calibration grid of Sec.~\ref{sec:s4} and the twelve Danube windows of
+Sec.~\ref{sec:s6}. No new series were generated: the $p$-values of the same seeds and
+windows are recomputed with \texttt{pvals.py} and scored twice, per-test at $\alpha$
+and BH at $q\!=\!\alpha$. The per-test column reproduces the stored records at
+$\alpha\!=\!0.05$ and at six of the seven other levels exactly; at $\alpha\!=\!0.2$ one
+entry of the $1{,}920$ differs, by one pair of the twenty in a single seed ($0.30$
+against $0.25$).
+
+\noindent\textbf{Calibration grid.} At $C\!=\!0$ (coupling off) under colored noise the
+time-domain branch rejects $0.305$ of the $20$ ordered pairs at the nominal
+$\alpha\!=\!0.001$. BH at $q\!=\!0.001$ rejects $0.280$: the 305-fold inflation is not
+a multiplicity artefact, and the correction does not remove it, because what is wrong
+is the level of each $p$-value, not how many are tested. At $\alpha\!=\!0.05$ the same
+cell moves from $0.6225$ to $0.5525$; under white noise BH takes $0.0550$ to $0.0025$.
+For the spectral branch at $C\!=\!0$ under colored noise the per-test rate at
+$\alpha\!=\!0.001$ is $0.0050$ and BH gives $0.0025$ (Table~\ref{tab:bhcal}).
+
+\begin{table}[htbp]
+\centering
+\caption{Calibration grid under BH control. Upper block: rejection rate over all 20
+ordered pairs at $C\!=\!0$ (coupling off), per-test and BH at the same nominal level.
+Lower block: true-negative rate at $\alpha\!=\!0.05$, per-test and BH. 20 seeds per
+cell.}
+\label{tab:bhcal}
+\footnotesize
+\begin{tabular}{c c cc cc}
+\toprule
+& & \multicolumn{2}{c}{time domain} & \multicolumn{2}{c}{spectral}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+$\sbb$ & level & per-test & BH & per-test & BH\\
+\midrule
+0 & 0.001 & 0.0025 & 0.0000 & 0.0000 & 0.0000\\
+0 & 0.050 & 0.0550 & 0.0025 & 0.0325 & 0.0000\\
+1 & 0.001 & 0.3050 & 0.2800 & 0.0050 & 0.0025\\
+1 & 0.050 & 0.6225 & 0.5525 & 0.0950 & 0.0125\\
+\midrule
+& & \multicolumn{2}{c}{time domain} & \multicolumn{2}{c}{spectral}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+$C$ & $\sbb$ & per-test & BH & per-test & BH\\
+\midrule
+0.0 & 0 & 0.934 & 0.997 & 0.970 & 1.000\\
+0.0 & 1 & 0.381 & 0.438 & 0.904 & 0.986\\
+0.2 & 0 & 0.934 & 0.972 & 0.950 & 1.000\\
+0.2 & 1 & 0.331 & 0.371 & 0.916 & 0.990\\
+0.5 & 0 & 0.845 & 0.875 & 0.946 & 0.971\\
+0.5 & 1 & 0.217 & 0.217 & 0.896 & 0.965\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The true-negative rate at $\alpha\!=\!0.05$ rises under BH in every cell but one:
+time domain 0.934$\to$0.997, 0.934$\to$0.972, 0.845$\to$0.875 under white noise and
+0.381$\to$0.438, 0.331$\to$0.371, 0.217$\to$0.217 under colored noise (the last is
+$C\!=\!0.5$, the cell where the rate is lowest); spectral 0.970$\to$1.000,
+0.950$\to$1.000, 0.946$\to$0.971 and 0.904$\to$0.986, 0.916$\to$0.990,
+0.896$\to$0.965. The qualitative statement of Sec.~V of the main text is unchanged:
+under colored noise it is the time-domain branch that over-links (TNR $0.44$ at
+$C\!=\!0$ against $0.99$ for the spectral branch after the correction), and BH does
+not repair it.
+
+\noindent\textbf{River windows.} The per-test column reproduces Sec.~\ref{sec:s6}
+exactly (largest $|\Delta F_1|$ over the 12 windows and both branches: 0). Under BH at
+$q\!=\!0.05$ the aggregate picture is unchanged: always-time $0.298$ (0.306
+per-test), always-spectral $0.271$ (0.261), the gate $0.286$ (0.285), five windows
+handed to the spectral branch, the gate right in 6 of 12 (5 of 12 per-test); the loss
+against always-time is $0.012$ instead of $0.020$. BH removes edges from both
+branches, the time branch loses more ($0.306\!\to\!0.298$) than the spectral
+($0.261\!\to\!0.271$), and the gap narrows from $0.045$ to $0.027$ without changing
+sign.
+
+\section{The gate on the AQI network}
+\label{sec:aqigate}
+
+Sec.~\ref{sec:aqi36} swept the reference graph of the 36-station air-quality network
+($k\!=\!1,\dots,12$, density $0.040$--$0.495$) and reported that the $F_1$ ranking of
+the two branches flips between densities $0.08$ and $0.46$ while their
+specificity signature does not move. The same $p$-value matrices allow the gate of
+Sec.~VI to be replayed without new runs: per window the rule reads the two detection
+rates and picks the spectral branch iff $\mathrm{det}_S\!\ge\!1/N$ and
+$\mathrm{det}_T\!>\!\mathrm{det}_S$, with $N\!=\!36$.
+
+Two things meet at $N\!=\!36$. The prior $1/N\!=\!0.0278$ is an order of magnitude
+below what both branches declare: $\mathrm{det}_T\!=\!0.827$ and
+$\mathrm{det}_S\!=\!0.408$, the same in all 17 windows and independent of the
+reference graph, which enters only the score. The first condition is therefore met in
+17 of 17 windows at every density and carries no information; and
+$\mathrm{det}_T\!>\!\mathrm{det}_S$ holds in every window as well, so the second
+condition decides alone. The rule returns the spectral branch at every density and its
+$F_1$ is the spectral branch's $F_1$ (Table~\ref{tab:aqigate}): right in 17 of 17
+windows at $k\!=\!1$ (density 0.040) and 0 of 17 at $k\!\ge\!10$ (density $\ge$
+0.419), with 7/17, 2/17 and 1/17 at $k\!=\!7,8,9$.
+
+\begin{table}[H]
+\centering
+\caption{The gate replayed on the 17 AQI-36 windows, $k$ nearest neighbours as the
+reference graph, $\alpha\!=\!0.05$. $\mathrm{det}$ of both branches is constant
+across $k$ (0.827 time, 0.408 spectral; $1/N\!=\!0.0278$). ``$\sigma$ wins'' counts
+windows in which the spectral branch has the higher $F_1$; ``gate right'' counts
+windows in which the branch the rule returns is the better one. The rule returns the
+spectral branch in 17 of 17 windows at every $k$.}
+\label{tab:aqigate}
+\footnotesize
+\begin{tabular}{c c ccc c}
+\toprule
+$k$ & density & $F_1$ time & $F_1$ spectral & $\sigma$ wins & gate right\\
+\midrule
+1 & 0.040 & 0.077 & 0.104 & 17 & 17/17\\
+2 & 0.078 & 0.147 & 0.185 & 16 & 16/17\\
+3 & 0.124 & 0.222 & 0.259 & 16 & 16/17\\
+4 & 0.162 & 0.280 & 0.309 & 16 & 16/17\\
+5 & 0.205 & 0.340 & 0.358 & 14 & 14/17\\
+6 & 0.246 & 0.392 & 0.395 & 12 & 12/17\\
+7 & 0.292 & 0.445 & 0.429 & 7 & 7/17\\
+8 & 0.333 & 0.490 & 0.455 & 2 & 2/17\\
+9 & 0.379 & 0.537 & 0.483 & 1 & 1/17\\
+10 & 0.419 & 0.571 & 0.501 & 0 & 0/17\\
+11 & 0.457 & 0.604 & 0.515 & 0 & 0/17\\
+12 & 0.495 & 0.635 & 0.526 & 0 & 0/17\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The failure is the one named in Sec.~VII of the main text: the $1/N$ prior
+presupposes a sparse graph whose density is of order $1/N$ and a branch that is silent
+below it. On AQI at $N\!=\!36$ the prior is vacuous, and a rule that then reads only
+the sign of $\mathrm{det}_T-\mathrm{det}_S$ cannot tell an over-linking time branch
+from a better one. The gate is not applied to AQI in the paper; the replay is reported
+because it delimits in numbers the regime in which the rule is defined.
 
 \begin{thebibliography}{9}
 \footnotesize

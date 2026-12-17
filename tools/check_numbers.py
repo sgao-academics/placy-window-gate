@@ -325,6 +325,199 @@ check("Sec. S10 L=10000 gate cells right",
       float(sum(g["gate_right"] for g in ln["lengths"] if g["L"] == 10000)), 14.0, 0.0)
 check("Sec. S10 length-sweep runs", float(len(L("e10b_len.jsonl"))), 384.0, 0.0)
 
+# ---------------------------------------------------------------- round-4 probes
+# e11_rows.jsonl: 2,720 runs in twelve variants, an extended coupling grid, a
+# 40-seed block and two N=20 topologies (Sec. S12 of the supplement).
+e11 = L("e11_rows.jsonl")
+check("Sec. S12 probe runs", float(len(e11)), 2720.0, 0.0)
+ref = L("e4_rows_det16.jsonl")
+
+
+def _cellm(rows, C, sb, key):
+    s = [r for r in rows if r["C"] == C and r["sb"] == sb]
+    return float(np.mean([r[key] for r in s])) if s else float("nan")
+
+
+def _summ(rows, N=5, Cs=None):
+    Cs = Cs or sorted({r["C"] for r in rows})
+    out = {}
+    for sb in sorted({r["sb"] for r in rows}):
+        ys = [_cellm(rows, C, sb, "f1_P") - _cellm(rows, C, sb, "f1_raw") for C in Cs]
+        good = n = 0
+        for C in Cs:
+            s = [r for r in rows if r["C"] == C and r["sb"] == sb]
+            if not s:
+                continue
+            ft = float(np.mean([r["f1_raw"] for r in s]))
+            fs = float(np.mean([r["f1_P"] for r in s]))
+            dt = float(np.mean([r["det_raw"] for r in s]))
+            ds = float(np.mean([r["det_P"] for r in s]))
+            good += int(bool(ds >= 1.0 / N and dt > ds) == (fs > ft))
+            n += 1
+        out[sb] = (zero_crossing(Cs, ys), good, n)
+    return out
+
+
+PROBES = {
+    "break_on": (0.59, 0.44), "break_off": (None, 0.89),
+    "drift1": (0.41, 0.37), "drift2": (0.42, 0.39),
+    "rw1": (None, None), "tanh": (0.94, None), "sign_mult": (None, None),
+    "sq_add": (0.17, None), "var2": (0.41, 0.46), "fft": (0.54, 0.41),
+    "ring": (0.49, 0.39), "chain": (0.47, 0.34),
+}
+gate_tot = cells_tot = 0
+for nm, (pw, pc) in PROBES.items():
+    rows = [r for r in e11 if r["regime"] == nm]
+    s = _summ(rows)
+    for sb, printed in ((0.0, pw), (1.0, pc)):
+        cw, good, n = s[sb]
+        gate_tot += good
+        cells_tot += n
+        if printed is None:
+            check(f"Sec. S12 {nm} sb={sb} crossing absent", float(np.isfinite(cw)), 0.0, 0.5)
+        else:
+            check(f"Sec. S12 {nm} sb={sb} crossing", cw, printed, 0.006)
+check("Sec. S12 gate cells right", float(gate_tot), 174.0, 0.0)
+check("Sec. S12 gate cells", float(cells_tot), 190.0, 0.0)
+
+# extended coupling grid: reference rows plus C in {0.02, 1.5, 2.0}
+ce = [r for r in e11 if r["regime"] == "cext"]
+both = ref + ce
+Cs = sorted({r["C"] for r in both})
+s = _summ(both, Cs=Cs)
+check("Sec. S12 cext crossing white", s[0.0][0], 0.411, 0.0006)
+check("Sec. S12 cext crossing colored", s[1.0][0], 0.394, 0.0006)
+check("Sec. S12 cext gate cells right", float(s[0.0][1] + s[1.0][1]), 21.0, 0.0)
+check("Sec. S12 cext cells", float(s[0.0][2] + s[1.0][2]), 22.0, 0.0)
+for C, sb, printed in ((0.02, 1.0, -0.188), (1.0, 1.0, 0.252), (1.5, 1.0, 0.217),
+                       (2.0, 1.0, 0.157), (1.5, 0.0, -0.034), (2.0, 0.0, -0.048)):
+    dlt = _cellm(both, C, sb, "f1_P") - _cellm(both, C, sb, "f1_raw")
+    check(f"Sec. S12 cext delta C={C} sb={sb}", dlt, printed, 0.001)
+
+# seed-densified block: reference rows plus 28 further seeds at C in {0.3..0.6}
+de = [r for r in e11 if r["regime"] == "dense"]
+both = ref + de
+s = _summ(both)
+check("Sec. S12 40-seed crossing white", s[0.0][0], 0.423, 0.0006)
+check("Sec. S12 40-seed crossing colored", s[1.0][0], 0.427, 0.0006)
+check("Sec. S12 40-seed colour difference", s[0.0][0] - s[1.0][0], -0.004, 0.0006)
+check("Sec. S12 40-seed white delta C=0.5",
+      _cellm(both, 0.5, 0.0, "f1_P") - _cellm(both, 0.5, 0.0, "f1_raw"), 0.062, 0.0006)
+check("Sec. S12 40-seed colored delta C=0.6",
+      _cellm(both, 0.6, 1.0, "f1_P") - _cellm(both, 0.6, 1.0, "f1_raw"), 0.198, 0.0006)
+for sb, printed in ((0.0, 3.0), (1.0, 3.0)):
+    good = 0
+    for C in (0.3, 0.4, 0.5, 0.6):
+        s_ = [r for r in both if r["C"] == C and r["sb"] == sb]
+        ft = np.mean([r["f1_raw"] for r in s_])
+        fs = np.mean([r["f1_P"] for r in s_])
+        dt = np.mean([r["det_raw"] for r in s_])
+        ds = np.mean([r["det_P"] for r in s_])
+        good += int(bool(ds >= 0.2 and dt > ds) == (fs > ft))
+    check(f"Sec. S12 40-seed gate right (of 4) sb={sb}", float(good), printed, 0.0)
+
+# N = 20: two topologies, six cells each
+n20 = [r for r in e11 if r["regime"].startswith("n20")]
+n20_good = n20_n = n20_use_s = 0
+dsmin, dtmax = 1.0, 0.0
+for reg in ("n20_dag", "n20_ring"):
+    rows = [r for r in n20 if r["regime"] == reg]
+    for sb in (0.0, 1.0):
+        for C in (0.2, 0.4, 0.6):
+            s_ = [r for r in rows if r["C"] == C and r["sb"] == sb]
+            ft = np.mean([r["f1_raw"] for r in s_])
+            fs = np.mean([r["f1_P"] for r in s_])
+            dt = np.mean([r["det_raw"] for r in s_])
+            ds = np.mean([r["det_P"] for r in s_])
+            pick = bool(ds >= 0.05 and dt > ds)
+            n20_use_s += int(pick)
+            n20_good += int(pick == (fs > ft))
+            n20_n += 1
+            dsmin = min(dsmin, ds)
+            dtmax = max(dtmax, dt)
+check("Sec. S12 N=20 gate cells right (of 12)", float(n20_good), 5.0, 0.0)
+check("Sec. S12 N=20 cells", float(n20_n), 12.0, 0.0)
+check("Sec. S12 N=20 cells picking spectral", float(n20_use_s), 12.0, 0.0)
+check("Sec. S12 N=20 min det_S", float(dsmin), 0.054, 0.0006)
+check("Sec. S12 N=20 max det_T", float(dtmax), 0.95, 0.006)
+
+# ---------------------------------------------------------------- multiplicity, continued
+# e12_bh_calib.json: the 120 calibration series re-scored per-test and under BH.
+bc = J("e12_bh_calib.json")
+fpr5 = {(round(r["C"], 4), round(r["sb"], 4), r["seed"]): r for r in fpr["rows"]}
+diff_pt = tot_pt = 0
+for r in bc["rows"]:
+    r5 = fpr5[(round(r["C"], 4), round(r["sb"], 4), r["seed"])]
+    for a in ALPHAS:
+        tag = "%g" % a
+        for b5, b12 in (("g", "t"), ("p", "s")):
+            tot_pt += 1
+            if abs(r5[f"det_{b5}_{tag}"] - r[f"det_{b12}_pt_{tag}"]) > 1e-12:
+                diff_pt += 1
+check("Sec. S13 per-test entries re-scored", float(tot_pt), 1920.0, 0.0)
+check("Sec. S13 per-test entries differing from stored records", float(diff_pt), 1.0, 0.0)
+
+
+def _bc_mean(C, sb, key):
+    s_ = [r for r in bc["rows"] if r["C"] == C and r["sb"] == sb]
+    return float(np.mean([r[key] for r in s_]))
+
+
+check("Sec. S13 colored time rate alpha=0.001 per-test",
+      _bc_mean(0.0, 1.0, "det_t_pt_0.001"), 0.305, 0.0006)
+check("Sec. S13 colored time rate alpha=0.001 BH",
+      _bc_mean(0.0, 1.0, "det_t_bh_0.001"), 0.280, 0.0006)
+check("Sec. S13 colored spectral rate alpha=0.001 per-test",
+      _bc_mean(0.0, 1.0, "det_s_pt_0.001"), 0.005, 0.0006)
+check("Sec. S13 colored spectral rate alpha=0.001 BH",
+      _bc_mean(0.0, 1.0, "det_s_bh_0.001"), 0.0025, 0.0006)
+check("Sec. S13 colored time rate alpha=0.05 per-test",
+      _bc_mean(0.0, 1.0, "det_t_pt_0.05"), 0.6225, 0.0006)
+check("Sec. S13 colored time rate alpha=0.05 BH",
+      _bc_mean(0.0, 1.0, "det_t_bh_0.05"), 0.5525, 0.0006)
+check("Sec. S13 white time rate alpha=0.05 per-test",
+      _bc_mean(0.0, 0.0, "det_t_pt_0.05"), 0.055, 0.0006)
+check("Sec. S13 white time rate alpha=0.05 BH",
+      _bc_mean(0.0, 0.0, "det_t_bh_0.05"), 0.0025, 0.0006)
+check("Sec. S13 colored spectral rate alpha=0.05 BH",
+      _bc_mean(0.0, 1.0, "det_s_bh_0.05"), 0.0125, 0.0006)
+for C, sb, pt, bh in ((0.0, 0.0, 0.934, 0.997), (0.0, 1.0, 0.381, 0.438),
+                      (0.5, 1.0, 0.217, 0.217)):
+    check(f"Sec. S13 TNR time C={C} sb={sb} per-test",
+          _bc_mean(C, sb, "tnr_t_pt_0.05"), pt, 0.0006)
+    check(f"Sec. S13 TNR time C={C} sb={sb} BH",
+          _bc_mean(C, sb, "tnr_t_bh_0.05"), bh, 0.0006)
+
+# e12_bh_rivers.json: the 12 Danube windows under the same two scorings
+br = J("e12_bh_rivers.json")
+check("Sec. S13 river reproduction max |delta F1|",
+      float(max(br["reproduction_max_abs_diff"])), 0.0, 0.0)
+pta, bha = br["agg"]["pt"], br["agg"]["bh"]
+check("Sec. S13 BH river always-time", bha["always_time"], 0.298, 0.0006)
+check("Sec. S13 BH river always-spectral", bha["always_spec"], 0.271, 0.0006)
+check("Sec. S13 BH river gate", bha["gate"], 0.286, 0.0006)
+check("Sec. S13 BH river gate right (of 12)", float(bha["gate_right"]), 6.0, 0.0)
+check("Sec. S13 BH river windows to spectral", float(bha["n_use_s"]), 5.0, 0.0)
+check("Sec. S13 BH river loss vs always-time",
+      bha["gate"] - bha["always_time"], -0.012, 0.0006)
+check("Sec. S13 per-test river loss",
+      pta["gate"] - pta["always_time"], -0.020, 0.001)
+
+# aqi/gate_replay.json: the frozen rule replayed on the 17 AQI-36 windows
+gq = J("aqi/gate_replay.json")
+cfgs = gq["configs"]["std"]
+check("Sec. S14 AQI replay configurations", float(len(cfgs)), 12.0, 0.0)
+check("Sec. S14 AQI prior 1/N", gq["prior"], 0.0278, 0.0001)
+k1, k12 = cfgs[0], cfgs[-1]
+check("Sec. S14 AQI det time", k1["det_t"], 0.827, 0.0006)
+check("Sec. S14 AQI det spectral", k1["det_s"], 0.408, 0.0006)
+check("Sec. S14 AQI gate right at k=1", float(k1["gate_window_right"]), 17.0, 0.0)
+check("Sec. S14 AQI gate right at k=12", float(k12["gate_window_right"]), 0.0, 0.0)
+check("Sec. S14 AQI spectral pick in 17 windows (k=1)",
+      float(k1["use_s_windows"]), 17.0, 0.0)
+check("Sec. S14 AQI spectral pick in 17 windows (k=12)",
+      float(k12["use_s_windows"]), 17.0, 0.0)
+
 # ---------------------------------------------------------------- report
 npass = sum(1 for *_, ok in rows_out if ok)
 print(f"\n{'result':>7}  {'computed':>10} {'printed':>10} {'tol':>8}  check")

@@ -13,8 +13,12 @@ branch from the outputs alone, with no fitted parameter.
 **Supplementary material:** [`supplement/supplementary.pdf`](supplement/supplementary.pdf)
 — full phase diagram with specificity and sensitivity, per-edge channel responses,
 the eight-level calibration grid, the gate's per-window log, the N=10 check, a second
-real network of 36 air-quality stations with its reference graph swept, and notes on
-the related work that did not fit in the paper.
+real network of 36 air-quality stations with its reference graph swept, the generator
+variants (S10), the Benjamini--Hochberg control (S11), the design probes — non-stationary
+records, non-linear sources, a second generator family, topology, the N=20 check, the
+40-seed refit (S12) — multiplicity on the calibration grid and the river windows (S13),
+the gate replayed on the air-quality network (S14), and notes on the related work that
+did not fit in the paper.
 
 Everything the paper reports can be recomputed from the records in `results/`:
 
@@ -24,7 +28,7 @@ python tools/check_numbers.py
 
 The script recomputes each printed number from the per-seed records and diffs it
 against the value in the manuscript, one line per number. It exits non-zero if any
-check fails. The current manuscript passes 154/154.
+check fails. The current manuscript and supplement pass 236/236.
 
 The implementation claim in Section III can be repeated on your own machine:
 
@@ -53,7 +57,16 @@ experiments/        the run drivers and the shared libraries
   run_bh.py           BH-controlled phase diagram, 192 seeds  -> supp. S11, Table S17
   run_gen.py          seven generator variants, 1,056 runs    -> supp. S10, Table S16
   run_len.py          series length 2500 and 10000, 384 runs  -> supp. S10
-  oup_alt.py          generator with multiplicative injection and per-variable exponent
+  run_r3.py           design probes, 2,720 runs: non-stationary records,
+                      non-linear sources, AR(2)/FFT dynamics, ring/chain
+                      topology, extended coupling grid, N=20, 40 seeds
+                                                              -> supp. S12, Tables S18-S21
+  gen_family.py       coupled AR(2)/VAR(2) and spectrum-first generators
+  analyze_r3.py       per-variant crossings, bootstrap, Wilcoxon  -> supp. S12
+  run_bh_calib.py     BH on the calibration grid (6 cells x 20 seeds) -> supp. S13, Table S22
+  run_bh_rivers.py    BH on the twelve Danube windows          -> supp. S13
+  oup_alt.py          generator with multiplicative injection, per-variable exponent,
+                      mid-record breaks, trends, unit root, ring/chain topology
   run_nscaling.py     N=10 dimension check, two seeds        -> supp. S5
   run_response_ext.py channel response, 12 realizations      -> supp. S3 (sd column)
   run_nscaling_ext.py N=10 check, 12 seeds per cell          -> supp. S5
@@ -72,6 +85,7 @@ analysis/           statistics over the records
 tools/
   check_numbers.py    recompute and diff every number in the paper
   score_aqi.py        AQI sweep: supplement Tables S13 and S14
+  score_aqi_gate.py   gate replayed on the 17 AQI-36 windows  -> supp. S14, Table S23
 results/            per-seed records and aggregates (input to the checks)
 results/aqi/        the 21 AQI configurations: p-value matrices and per-window records
                     (input to score_aqi.py, so the AQI tables need no rerun)
@@ -127,7 +141,17 @@ python experiments/run_real.py             # Danube chain
 python experiments/run_bh.py               # Benjamini-Hochberg phase diagram (supp. S11)
 python experiments/run_gen.py              # generator variants (supp. S10)
 python experiments/run_len.py              # series length 2500 / 10000 (supp. S10)
+python experiments/run_r3.py               # design probes (supp. S12)
+python experiments/analyze_r3.py           # crossings per variant (supp. S12)
+python experiments/run_bh_calib.py         # BH on the calibration grid (supp. S13)
+python experiments/run_bh_rivers.py        # BH on the Danube windows (supp. S13)
+python tools/score_aqi_gate.py             # gate replayed on AQI-36 (supp. S14)
 ```
+
+`run_r3.py` takes the longest of these and writes one JSON line per run, so an
+interrupted run can be resumed; `results/e11_rows.jsonl` is its row-level record
+(2,720 runs) and `results/e11_summary.json` the per-variant table. `score_aqi_gate.py`
+reads the stored AQI p-value matrices in `results/aqi/` and runs no model.
 
 `run_equiv.py` should be run first if you touch `pvals.py`: it checks that the
 reimplementation reproduces the reference adjacency matrix at a fixed threshold.
@@ -210,3 +234,43 @@ specific objection rather than adding coverage:
 
 `tools/check_numbers.py` covers all three, so a change in the paper that these runs
 do not support fails the check.
+
+## What the design probes settle (S12–S14)
+
+A second round left the released generator and changed the design, one change at a
+time, on the reference sixteen-cell / twelve-seed design unless the variant says
+otherwise (`run_r3.py`, 2,720 runs; with S10 the two rounds add 4,160 runs and bring
+the synthetic total to 6,104):
+
+- **Non-stationarity.** A coupling switched on at mid-record moves the crossing to
+  0.59/0.44 and the gate is right in all 16 cells; switched off, the white-noise
+  difference stays negative at every coupling and the colored crossing moves to 0.89.
+  Linear trends of 1 and 2 sd per variable shift the crossing by at most 0.03. A
+  unit-root component removes the crossing in both colours (time branch ahead
+  throughout).
+- **Non-linear sources.** `tanh x` gives 0.94 white / no crossing colored; `x^2` gives
+  0.17 white / colored positive throughout; `sgn x` keeps the time branch ahead and
+  its `C = 1` cell is degenerate in all 24 seeds (zero factor zeroes the target), so
+  the cell is reported as not evaluable rather than patched (gate 13/14).
+- **A second generator family.** Coupled AR(2)/VAR(2) gives 0.41/0.46; a spectrum-first
+  Gaussian with no recursion gives 0.54/0.41.
+- **Topology.** A directed ring (5 edges) gives 0.49/0.39 and a chain (4 edges)
+  0.47/0.34.
+- **Coupling range.** `C = 0.02, 1.5, 2.0` leave both crossings in place (0.411/0.394,
+  gate 21/22); the colored lead peaks at `C = 1.0` and declines.
+- **Seed block.** 40 seeds move the crossings to 0.423/0.427, colour difference
+  −0.004 [−0.048, 0.059]; the white lead at `C = 0.5` falls from 0.14 to 0.06 and the
+  colored `C = 0.4` cell turns from +0.010 to −0.045. The boundary stands; the size of
+  the lead does not.
+- **Where the rule fails.** At `N = 20` the `1/N = 0.05` prior is vacuous (det_S runs
+  0.054–0.659) and the rule returns the spectral branch in all twelve cells, right in
+  five. The same failure in its extreme form is the AQI-36 replay (`score_aqi_gate.py`):
+  det_T = 0.827 and det_S = 0.408 in all 17 windows, right 17/17 at density 0.04 and
+  0/17 from density 0.42 on.
+- **Multiplicity where per-test decisions remained.** BH at `q = α` leaves the
+  calibration failure intact (colored `C = 0`, time domain, α = 0.001: 0.305 per-test
+  to 0.280 under BH) and raises the true-negative rate in every cell but one; on the
+  Danube windows it narrows the gate's loss against always-time from 0.020 to 0.012.
+
+Across the twelve design variants the gate is right in 174 of the 190 evaluable
+cells.
