@@ -126,7 +126,7 @@ missed ones. The spectral branch at $C\!\le\!0.3$ has TPR below $0.33$: it is no
 a noisy detector but a silent one. And the two cells where the time-domain branch
 loses its TPR ($0.05$, both noise levels) are also the cells where its F1 is
 closest to the spectral branch, which is consistent with the channel account of
-Sec.~III-B of the main text.
+Sec.~IV-B of the main text.
 
 \begin{table}[htbp]
 \centering
@@ -177,7 +177,7 @@ stride $1$; the effective number of independent windows $L/l$ falls from $167$ a
 $l\!=\!30$ to $10$ at $l\!=\!500$. $C\!=\!0.4$ was added after the initial sweep,
 not before it: it is the cell nearest the crossing, and its sign flips across windows in both noise
 colors. The seed block is the twenty-seed one of Table~\ref{tab:univar}, not the
-twelve of the main text's Table~1, so a cell can differ from the phase diagram by up
+twelve of the main text's Table~II, so a cell can differ from the phase diagram by up
 to $0.018$.}
 \label{tab:lwin}
 \footnotesize
@@ -290,7 +290,7 @@ text's argument needs.
 
 \emph{The released configuration is not the joint test.} It reads the target
 through $\lambda_j$ alone and the source through both $\lambda_i$ and $a_i$
-(Sec.~II-B of the main text). The fifth column therefore departs from the fourth
+(Sec.~IV-B of the main text). The fifth column therefore departs from the fourth
 wherever the source's level carries information the target's slope cannot express:
 the two are close at strong coupling ($0.945$ against $0.908$ at $C\!=\!0.5$ under
 white noise) and apart at weak coupling ($0.156$ against $0.036$ at $C\!=\!0.05$).
@@ -455,7 +455,7 @@ correction cannot account for that: with $N(N-1)\!=\!20$ tests a
 Benjamini--Hochberg step at level $q$ admits a rejection at rank $k$ when
 $p\!\le\!qk/20$, so at the tightest rank it moves the threshold by a factor of
 $20$ --- against the two orders of magnitude measured here. Both branches are
-reported at their per-test level, and the gate of Sec.~V of the main text reads
+reported at their per-test level, and the gate of Sec.~VI of the main text reads
 detection rates rather than p-values, so it inherits neither branch's multiplicity
 convention.
 
@@ -616,7 +616,7 @@ $C$ & $\sbb$ & $\mathrm{det}_T$ & $\mathrm{det}_S$ & F1$_T$ & F1$_S$ & pick & be
 \section{Real-Data Window Log}
 \label{sec:s6}
 
-Table~\ref{tab:windows} is the per-window record behind Sec.~V-C of the main
+Table~\ref{tab:windows} is the per-window record behind Sec.~VI-C of the main
 text. Windows start every 100 days and are 500 days long, so consecutive windows
 overlap by 400 days; this is why the sign test quoted in the main text is
 described there as descriptive. The gate selects the branch that is better in 5 of the
@@ -807,7 +807,7 @@ quoted here can be diffed directly against the script output.
 
 Four observations from the literature shaped this paper without entering it. They
 are recorded here so that a reader can see what we considered and why it stayed
-out of a five-page manuscript.
+out of a seven-page manuscript.
 
 \emph{Multiple testing at the operator level.} Rodriguez observes that for
 spectral, operator-level inference the threshold does not require a correction
@@ -818,10 +818,15 @@ standard way to convert them. The two regimes are not in conflict, but the
 sentence that would say so costs a paragraph we do not have.
 
 \emph{The six challenges.} Runge \emph{et al.} list high dimensionality, long
-lags, autocorrelation, strong nonlinearity, observational noise and
-non-stationarity as the obstacles for time-series causal discovery. We probe two
-axes, coupling strength and the colored component. The limitation section of the
-main text says what we did not probe, but not whose list it is.
+lags, autocorrelation, strong nonlinearity, observational noise and non-stationarity
+as the obstacles for time-series causal discovery. The reference design varies
+coupling strength and noise color only; the two later rounds take up the rest of the
+list in part (Sec.~S10: longer lags; Sec.~S12: autocorrelation, non-linear sources,
+non-stationary records, and $N\!=\!20$). Observational noise added to the series
+after the dynamics is the item we do not measure at all, and dimensionality is
+touched at one point only, $N\!=\!20$, where the $1/N$ prior already fails. The
+limitation section of the main text says what we did not probe, but not whose list
+it is.
 
 \emph{A continuous interpolation between the time and frequency domains.} The
 fractional-Fourier-transform paper we cite for transform-domain features scans an
@@ -991,7 +996,7 @@ throughout; the ranking is not monotone (white: spectral ahead only at
 $C\!=\!0.05$).
 
 \textbf{Noise.} Doubling the colored component ($\sbb\!=\!2$) moves the crossing to
-$0.70$, so the color-invariance of Sec.~IV~A of the main text is a statement about
+$0.70$, so the color-invariance of Sec.~IV-A of the main text is a statement about
 the range tested; the steeper exponent $\beta\!=\!3$ gives $0.31$ and mixed
 exponents $0.45$.
 
