@@ -244,6 +244,67 @@ agree = sum(1 for r in real
             == ("S" if r["f1_p"] > r["f1_g"] else "T"))
 check("Sec. VII windows where gate picks the better branch", float(agree), 5.0, 0.0)
 
+# ---------------------------------------------------------------- equivalence of the re-expression
+# The p-value re-expression in experiments/pvals.py must return the released adjacency
+# at the threshold it replaces. Checked on 24 series (12 seeds at each noise level,
+# the series behind the C=0.5 cells) for each branch: the masks are compared
+# element-wise, so the count is the number of identical masks out of 24.
+eq = J("e5_equiv.json")
+eqr = eq["rows"]
+check("Sec. III time-domain re-expression, identical masks (of 24)",
+      float(sum(r["same_time"] for r in eqr)), 24.0, 0.0)
+check("Sec. III spectral re-expression, identical masks (of 24)",
+      float(sum(r["same_spec"] for r in eqr)), 24.0, 0.0)
+
+# ---------------------------------------------------------------- multiplicity (BH)
+# e9_bh.json: the 16 cells x 12 seeds of Table I re-evaluated through pvals.py,
+# per-test at 0.05 and Benjamini-Hochberg at q = 0.05.  The per-test columns must
+# reproduce the stored phase-diagram rows exactly; the BH columns are what Sec. V
+# now quotes.
+bh = J("e9_bh.json")
+e4i = {(r["C"], r["sb"], r["seed"]): r for r in rows}
+diff_bh = sum(1 for r in bh["rows"]
+              if abs(r["f1_t"] - e4i[(r["C"], r["sb"], r["seed"])]["f1_raw"]) > 1e-12
+              or abs(r["f1_s"] - e4i[(r["C"], r["sb"], r["seed"])]["f1_P"]) > 1e-12)
+check("Sec. V per-test rows differing from Table I records", float(diff_bh), 0.0, 0.0)
+check("Sec. V BH crossing, white", bh["crossing"]["bh_sb0.0"], 0.449, 0.0006)
+check("Sec. V BH crossing, colored", bh["crossing"]["bh_sb1.0"], 0.426, 0.0006)
+check("Sec. V BH gate F1", bh["summary"]["bh"]["summary"]["selector"], 0.716, 0.0006)
+check("Sec. V BH always-time F1", bh["summary"]["bh"]["summary"]["always_time"], 0.679, 0.0006)
+check("Sec. V BH gate cells right", float(bh["summary"]["bh"]["summary"]["gate_cells_right"]),
+      14.0, 0.0)
+
+# ---------------------------------------------------------------- outside the released generator
+# e10_gen.json: the 16-cell phase diagram under seven variants of the generator,
+# 12 seeds per cell (results/e10_gen.jsonl holds the per-seed rows).
+gen = J("e10_gen.json")
+gg = {(g["regime"], g["sb"]): g for g in gen["regimes"]}
+check("Sec. S10 crossing mult white", gg[("mult", 0.0)]["crossing"], 0.265, 0.0006)
+check("Sec. S10 crossing multU white", gg[("multU", 0.0)]["crossing"], 0.352, 0.0006)
+check("Sec. S10 crossing multU colored", gg[("multU", 1.0)]["crossing"], 0.303, 0.0006)
+check("Sec. S10 crossing lag10 colored", gg[("lag10", 1.0)]["crossing"], 0.435, 0.0006)
+check("Sec. S10 crossing sb2", gg[("sb2", 2.0)]["crossing"], 0.696, 0.0006)
+check("Sec. S10 crossing beta3", gg[("beta3", 1.0)]["crossing"], 0.314, 0.0006)
+check("Sec. S10 crossing betamix", gg[("betamix", 1.0)]["crossing"], 0.446, 0.0006)
+_good = sum(g["gate_right"] for g in gen["regimes"])
+_cells = sum(g["n_cells"] for g in gen["regimes"])
+check("Sec. S10 gate cells right", float(_good), 73.0, 0.0)
+check("Sec. S10 gate cells", float(_cells), 88.0, 0.0)
+check("Sec. S10 generator-variant runs", float(len(L("e10_gen.jsonl"))), 1056.0, 0.0)
+
+# ---------------------------------------------------------------- series length
+ln = J("e10b_len.json")
+lg = {(g["L"], g["sb"]): g for g in ln["lengths"]}
+check("Sec. S10 crossing L=2500 white", lg[(2500, 0.0)]["crossing"], 0.485, 0.0006)
+check("Sec. S10 crossing L=2500 colored", lg[(2500, 1.0)]["crossing"], 0.624, 0.0006)
+check("Sec. S10 crossing L=10000 white", lg[(10000, 0.0)]["crossing"], 0.372, 0.0006)
+check("Sec. S10 crossing L=10000 colored", lg[(10000, 1.0)]["crossing"], 0.280, 0.0006)
+check("Sec. S10 L=2500 gate cells right",
+      float(sum(g["gate_right"] for g in ln["lengths"] if g["L"] == 2500)), 15.0, 0.0)
+check("Sec. S10 L=10000 gate cells right",
+      float(sum(g["gate_right"] for g in ln["lengths"] if g["L"] == 10000)), 14.0, 0.0)
+check("Sec. S10 length-sweep runs", float(len(L("e10b_len.jsonl"))), 384.0, 0.0)
+
 # ---------------------------------------------------------------- report
 npass = sum(1 for *_, ok in rows_out if ok)
 print(f"\n{'result':>7}  {'computed':>10} {'printed':>10} {'tol':>8}  check")

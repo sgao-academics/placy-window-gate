@@ -24,7 +24,7 @@ python tools/check_numbers.py
 
 The script recomputes each printed number from the per-seed records and diffs it
 against the value in the manuscript, one line per number. It exits non-zero if any
-check fails. The current manuscript passes 118/118.
+check fails. The current manuscript passes 143/143.
 
 The implementation claim in Section III can be repeated on your own machine:
 
@@ -49,7 +49,11 @@ experiments/        the run drivers and the shared libraries
   run_channel.py      channel analysis, four statistics     -> supplement S4
   run_response.py     per-edge intercept/slope response     -> Fig. 1(c), supp. S3
   run_fpr.py          calibration grid                      -> Fig. 2(a), supp. S7
-  run_equiv.py        p-value reimplementation vs reference -> supp. S1
+  run_equiv.py        p-value reimplementation vs reference -> supp. S8, Table S15
+  run_bh.py           BH-controlled phase diagram, 192 seeds  -> supp. S11, Table S17
+  run_gen.py          seven generator variants, 1,056 runs    -> supp. S10, Table S16
+  run_len.py          series length 2500 and 10000, 384 runs  -> supp. S10
+  oup_alt.py          generator with multiplicative injection and per-variable exponent
   run_nscaling.py     N=10 dimension check, two seeds        -> supp. S10
   run_response_ext.py channel response, 12 realizations      -> supp. S4 (sd column)
   run_nscaling_ext.py N=10 check, 12 seeds per cell          -> supp. S5
@@ -120,6 +124,9 @@ python experiments/run_nscaling_ext.py     # N = 10 check, 12 seeds (the paper's
 python experiments/run_response_ext.py     # channel response over 12 realizations
 python experiments/run_selector_ext.py     # the frozen rule on unseen couplings
 python experiments/run_real.py             # Danube chain
+python experiments/run_bh.py               # Benjamini-Hochberg phase diagram (supp. S11)
+python experiments/run_gen.py              # generator variants (supp. S10)
+python experiments/run_len.py              # series length 2500 / 10000 (supp. S10)
 ```
 
 `run_equiv.py` should be run first if you touch `pvals.py`: it checks that the
