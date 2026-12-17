@@ -412,11 +412,12 @@ does not empty the truth matrix: the generator still marks 3--7 edges, it only
 sets their strength to zero, so the data carry no effect anywhere. Two
 denominators are therefore available. Over all $N(N-1)\!=\!20$ ordered pairs,
 which is the rate plotted and quoted in the main text, every rejection is false
-by construction. Over the non-edge pairs alone, the rate is lower by
-$0.083$ at $\alpha\!=\!0.001$ ($0.223$ against $0.305$) because rejections landing
-on a marked but effect-free pair are excluded from the numerator. We report the
-first: it does not depend on how the truth matrix happens to be marked, and it is
-the quantity a user would experience. The second is available in the records as
+by construction. Over the off-diagonal non-edge pairs alone the rate agrees with
+it within $0.007$ at every level ($0.298$ against $0.305$ at
+$\alpha\!=\!0.001$, $0.619$ against $0.6225$ at $\alpha\!=\!0.05$), as it must,
+since the marked pairs carry no effect either. We report the first: it does not
+depend on how the truth matrix happens to be marked, and it is the quantity a
+user would experience. The second is available in the records as
 \texttt{fpr\_*\_alpha} for readers who prefer a non-edge denominator.
 
 \begin{table}[htbp]
@@ -454,11 +455,11 @@ detection rates rather than p-values, so it inherits neither branch's multiplici
 convention.
 
 Table~\ref{tab:tnr} adds the other half. The spectral branch holds its
-specificity across the whole harness ($0.923$--$0.978$); the time-domain branch
-drops to $0.54$ with the coupling switched off and $0.42$ at $C\!=\!0.5$ once the
-noise is colored, against $0.95$ under white noise. Its sensitivity is not the
-problem, it is $1.000$ in every cell with a true edge, so its errors under
-colored noise are entirely false edges.
+specificity across the whole harness ($0.896$--$0.970$); the time-domain branch
+drops to $0.38$ with the coupling switched off and $0.22$ at $C\!=\!0.5$ once the
+noise is colored, against $0.93$ at zero coupling under white noise. Its
+sensitivity is not the problem, it is $1.000$ in every cell with a true edge, so
+its errors under colored noise are entirely false edges.
 
 \begin{table}[htbp]
 \centering
@@ -469,12 +470,12 @@ coupling levels of the calibration harness.}
 \toprule
 $C$ & $\sbb$ & TNR ($T$) & TNR ($S$) & TPR ($T$) & TPR ($S$)\\
 \midrule
-0.0 & 0 & 0.951 & 0.978 & 0.030 & 0.040\\
-0.0 & 1 & 0.538 & 0.929 & 0.613 & 0.092\\
-0.2 & 0 & 0.951 & 0.963 & 1.000 & 0.082\\
-0.2 & 1 & 0.501 & 0.937 & 1.000 & 0.156\\
-0.5 & 0 & 0.885 & 0.960 & 1.000 & 0.992\\
-0.5 & 1 & 0.417 & 0.923 & 1.000 & 0.612\\
+0.0 & 0 & 0.934 & 0.970 & 0.030 & 0.040\\
+0.0 & 1 & 0.381 & 0.904 & 0.613 & 0.092\\
+0.2 & 0 & 0.934 & 0.950 & 1.000 & 0.082\\
+0.2 & 1 & 0.331 & 0.916 & 1.000 & 0.156\\
+0.5 & 0 & 0.845 & 0.946 & 1.000 & 0.992\\
+0.5 & 1 & 0.217 & 0.896 & 1.000 & 0.612\\
 \bottomrule
 \end{tabular}
 \end{table}

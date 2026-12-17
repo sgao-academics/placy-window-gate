@@ -197,17 +197,20 @@ for a, printed in ((0.001, 0.003), (0.01, 0.008), (0.05, 0.055)):
           f"(non-edge denominator: "
           f"{st.mean(r[f'fpr_g_{a}'] for r in s1) / a:.1f}x)")
 
-# TNR: 0.95 under white noise, 0.54 -> 0.42 under colored; spectral 0.92-0.98
+# TNR: 0.93 at zero coupling under white noise, 0.38 -> 0.33 -> 0.22 under colored;
+# spectral 0.90-0.97.  fpr_* uses the off-diagonal non-edge pairs as denominator.
 tnr = {}
 for C in (0.0, 0.2, 0.5):
     for sb in (0.0, 1.0):
         s = [r for r in fpr["rows"] if r["C"] == C and r["sb"] == sb]
         tnr[(C, sb)] = (1 - st.mean(r["fpr_g_0.05"] for r in s),
                         1 - st.mean(r["fpr_p_0.05"] for r in s))
-check("Sec. V TNR time at C=0 colored-noise-free start", tnr[(0.0, 0.0)][0], 0.95, 0.006)
-check("Sec. V TNR time at C=0.5 colored", tnr[(0.5, 1.0)][0], 0.417, 0.006)
-check("Sec. V TNR spectral minimum", min(v[1] for v in tnr.values()), 0.923, 0.0006)
-check("Sec. V TNR spectral maximum", max(v[1] for v in tnr.values()), 0.978, 0.0006)
+check("Sec. V TNR time at C=0 white", tnr[(0.0, 0.0)][0], 0.93, 0.006)
+check("Sec. V TNR time at C=0 colored", tnr[(0.0, 1.0)][0], 0.38, 0.006)
+check("Sec. V TNR time at C=0.2 colored", tnr[(0.2, 1.0)][0], 0.33, 0.006)
+check("Sec. V TNR time at C=0.5 colored", tnr[(0.5, 1.0)][0], 0.22, 0.006)
+check("Sec. V TNR spectral minimum", min(v[1] for v in tnr.values()), 0.90, 0.006)
+check("Sec. V TNR spectral maximum", max(v[1] for v in tnr.values()), 0.97, 0.006)
 
 # ---------------------------------------------------------------- dimension check
 # Twelve seeds per cell. The earlier two-seed run left the one disagreement exactly

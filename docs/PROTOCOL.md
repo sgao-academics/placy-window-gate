@@ -49,15 +49,16 @@ the causing variable.
 - **det** (detection rate): fraction of ordered pairs predicted as edges,
   `(tp + fp) / (N(N-1))`. At `C = 0` this is the false-positive rate, because the
   data then carry no effect anywhere.
-- **fpr**: false-positive rate over non-edge pairs only, `fp / (N(N-1) - #edges)`.
-  Lower than `det` at `C = 0` whenever the truth matrix is non-empty.
+- **fpr**: false-positive rate over the off-diagonal non-edge pairs only,
+  `fp / (N(N-1) - #edges)`. At `C = 0` it agrees with `det` to within 0.007 at
+  every level, since every pair is null there.
 - **TNR / TPR** at a fixed nominal level, computed from the truth matrix.
 - **Response-to-noise ratio** of a channel: `|delta| / sigma`, where `delta` is the
   mean change of the per-window estimate between the pre- and post-injection
   trajectory of one realization and `sigma` is the median window-fit standard error.
   Two distinct ratios appear in the paper and must not be conflated:
-  `Delta a / Delta lambda` (amplitude ratio, 69 at `C = 0.05`) and the ratio of the
-  two response-to-noise ratios (65-87 under white noise).
+  `Delta a / Delta lambda` (amplitude ratio, 62 at `C = 0.05`) and the ratio of the
+  two response-to-noise ratios (44-78 under white noise, 84-121 under colored).
 
 ## Boundary and gate
 

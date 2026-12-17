@@ -104,13 +104,15 @@ def main():
                     det_p = int(np.nansum(pm_p[off] < a))
                     rec[f"det_g_{a}"] = det_g / n_off
                     rec[f"det_p_{a}"] = det_p / n_off
-                    # non-edge denominator
+                    # non-edge denominator: off-diagonal cells only (the diagonal
+                    # is neither an edge nor a non-edge)
                     ag = np.where(np.isnan(pm_g), 1.0, pm_g) < a
                     ap = np.where(np.isnan(pm_p), 1.0, pm_p) < a
                     t = truth.astype(bool)
-                    rec[f"fpr_g_{a}"] = float((ag & ~t).sum() / (~t).sum())
+                    nonedge = off & ~t
+                    rec[f"fpr_g_{a}"] = float((ag & nonedge).sum() / nonedge.sum())
                     rec[f"tpr_g_{a}"] = float((ag & t).sum() / t.sum())
-                    rec[f"fpr_p_{a}"] = float((ap & ~t).sum() / (~t).sum())
+                    rec[f"fpr_p_{a}"] = float((ap & nonedge).sum() / nonedge.sum())
                     rec[f"tpr_p_{a}"] = float((ap & t).sum() / t.sum())
                 rows.append(rec)
             log(f"C={C} sb={sb} done ({len(rows)}/{len(C_L) * len(SB) * len(SEEDS)})")
