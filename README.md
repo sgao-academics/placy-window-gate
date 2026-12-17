@@ -24,7 +24,7 @@ python tools/check_numbers.py
 
 The script recomputes each printed number from the per-seed records and diffs it
 against the value in the manuscript, one line per number. It exits non-zero if any
-check fails. The current manuscript passes 143/143.
+check fails. The current manuscript passes 152/152.
 
 The implementation claim in Section III can be repeated on your own machine:
 

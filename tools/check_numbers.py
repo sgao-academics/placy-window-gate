@@ -137,26 +137,43 @@ for (C, sb), (dt, ds) in PRINTED_DET.items():
           float(np.mean([r["det_P"] for r in s])), ds, 0.0006)
 
 # ---------------------------------------------------------------- channel response
-resp = J("e8_response.json")["rows"]
-w = {(r["C"], r["sb"]): r for r in resp}
-check("Sec. IV intercept response at C=0.05", w[(0.05, 0.0)]["da"], 0.100, 0.0006)
-check("Sec. IV slope response at C=0.05", w[(0.05, 0.0)]["dl"], 0.0015, 0.00006)
+# Twelve-realization pool (Table S4; results/e8_agg12.json): the numbers printed in
+# Sec. IV-C.  The earlier four-realization run stays in e8_response.json.
+agg = J("e8_agg12.json")
+w = {}
+for k, v in agg.items():
+    c, sb = k.split("_sb=")
+    w[(float(c[2:]), float(sb))] = v
+check("Sec. IV intercept response at C=0.05", w[(0.05, 0.0)]["da"], 0.128, 0.0006)
+check("Sec. IV sd of the intercept response", w[(0.05, 0.0)]["sd_da"], 0.076, 0.0006)
+check("Sec. IV slope response at C=0.05", w[(0.05, 0.0)]["dl"], 0.0021, 0.00006)
 check("Sec. IV amplitude ratio at C=0.05",
-      w[(0.05, 0.0)]["da"] / w[(0.05, 0.0)]["dl"], 69.0, 0.6)
-check("Sec. IV SNR_a lower end", w[(0.05, 0.0)]["snr_a"], 0.44, 0.006)
-check("Sec. IV SNR_a upper end", w[(0.40, 0.0)]["snr_a"], 2.58, 0.006)
-check("Sec. IV SNR_l stays below 0.04 (max over the white-noise grid)",
-      max(r["snr_l"] for r in resp if r["sb"] == 0.0), 0.037, 0.0006)
-check("Sec. IV SNR_l, colored grid, maximum (reported in the supplement)",
-      max(r["snr_l"] for r in resp if r["sb"] == 1.0), 0.108, 0.0006)
-ratios_w = [r["snr_a"] / r["snr_l"] for r in resp if r["sb"] == 0.0]
-check("Sec. IV SNR ratio range, white, lower", min(ratios_w), 65.0, 0.6)
-check("Sec. IV SNR ratio range, white, upper", max(ratios_w), 87.0, 0.3)
-ratios_c = [r["snr_a"] / r["snr_l"] for r in resp if r["sb"] == 1.0]
-check("Sec. IV SNR ratio range, colored, lower", min(ratios_c), 34.8, 0.3)
-check("Sec. IV SNR ratio range, colored, upper", max(ratios_c), 103.3, 0.3)
-check("Sec. IV colored da at C=0.05", w[(0.05, 1.0)]["da"], 0.091, 0.0006)
-check("Sec. IV colored da at C=0.4", w[(0.40, 1.0)]["da"], 0.523, 0.0006)
+      w[(0.05, 0.0)]["da"] / w[(0.05, 0.0)]["dl"], 62.0, 0.6)
+check("Sec. IV SNR_a lower end", w[(0.05, 0.0)]["snr_a"], 0.56, 0.006)
+check("Sec. IV SNR_a upper end", w[(0.40, 0.0)]["snr_a"], 2.64, 0.006)
+check("Sec. IV SNR_l stays below 0.08 (max over the white-noise grid)",
+      max(v["snr_l"] for (c, s), v in w.items() if s == 0.0), 0.075, 0.0006)
+check("Sec. S4 SNR_l, colored grid, maximum",
+      max(v["snr_l"] for (c, s), v in w.items() if s == 1.0), 0.100, 0.0006)
+ratios_w = [v["snr_a"] / v["snr_l"] for (c, s), v in w.items() if s == 0.0]
+check("Sec. IV SNR ratio range, white, lower", min(ratios_w), 44.0, 0.6)
+check("Sec. IV SNR ratio range, white, upper", max(ratios_w), 78.0, 0.3)
+ratios_c = [v["snr_a"] / v["snr_l"] for (c, s), v in w.items() if s == 1.0]
+check("Sec. IV SNR ratio range, colored, lower", min(ratios_c), 84.0, 0.3)
+check("Sec. IV SNR ratio range, colored, upper", max(ratios_c), 121.0, 0.4)
+check("Sec. IV sigma_a white at C=0.05", w[(0.05, 0.0)]["sa"], 0.227, 0.0006)
+check("Sec. IV sigma_a colored at C=0.05", w[(0.05, 1.0)]["sa"], 0.091, 0.0006)
+check("Sec. IV edges per cell", float(w[(0.05, 0.0)]["n_edge"]), 66.0, 0.0)
+check("Sec. IV realizations per cell", float(w[(0.05, 0.0)]["n_real"]), 12.0, 0.0)
+check("Sec. S4 SNR_a, colored grid, maximum", w[(1.0, 1.0)]["snr_a"], 11.1, 0.06)
+check("Sec. S4 SNR ratio at C=1, colored",
+      w[(1.0, 1.0)]["snr_a"] / w[(1.0, 1.0)]["snr_l"], 111.0, 0.6)
+amp_w = [v["da"] / v["dl"] for (c, s), v in w.items() if s == 0.0]
+amp_c = [v["da"] / v["dl"] for (c, s), v in w.items() if s == 1.0]
+check("Sec. S4 amplitude ratio, white, lower", min(amp_w), 34.0, 0.6)
+check("Sec. S4 amplitude ratio, white, upper", max(amp_w), 62.0, 0.6)
+check("Sec. S4 amplitude ratio, colored, lower", min(amp_c), 67.0, 0.6)
+check("Sec. S4 amplitude ratio, colored, upper", max(amp_c), 96.0, 0.6)
 
 # ---------------------------------------------------------------- calibration
 fpr = J("e5_fpr.json")

@@ -37,7 +37,7 @@ full phase diagram with specificity and sensitivity alongside F1, the window-len
 sweep, the per-edge channel responses with the five-statistic comparison, a univariate
 baseline that separates the channel from the estimation budget, the eight-level
 calibration grid, the gate's per-cell and per-window logs including its accuracy split
-by noise colour, the $N\!=\!10$ replication, the stage-by-stage equivalence check of the re-expressed tests, a phase diagram outside the released generator and one under Benjamini--Hochberg control, a note on the related literature we read
+by noise color, the $N\!=\!10$ replication, the stage-by-stage equivalence check of the re-expressed tests, a phase diagram outside the released generator and one under Benjamini--Hochberg control, a note on the related literature we read
 but did not adopt, and a second real network of 36 air-quality stations on which the
 reference graph is swept: there the $F_1$ ranking of the two branches reverses, while
 their detection-specificity signature does not. Every number here was recomputed from the per-seed records in
@@ -53,7 +53,7 @@ Table~\ref{tab:settings} lists the three settings that differ between the
 description in Tusoni \emph{et al.} and the defaults of their entry script. The
 third is the decisive one: with the coupling injected inside the recursion the
 spectral branch loses most of its signal, because the injection then passes
-through the same discretisation as the noise instead of acting on a realized
+through the same discretization as the noise instead of acting on a realized
 trajectory.
 
 \begin{table}[htbp]
@@ -78,7 +78,7 @@ $0.74$ against $0.73$.
 
 The two injection points are not equivalent mechanisms, and we do not claim that
 they are. Injecting inside the recursion passes the coupling through the same
-discretisation as the noise, so the added term is filtered by the target's own
+discretization as the noise, so the added term is filtered by the target's own
 dynamics before it acts; injecting after the recursion adds a realized copy of the
 source to an already-realized trajectory. Under the in-recursion form the spectral
 branch reaches F1 $=0.13$ at $C\!=\!0.5$ and does not lead the time-domain branch at
@@ -89,7 +89,7 @@ text states the same condition; it is repeated here so that a reader who checks 
 the supplement does not have to infer it.
 
 \subsection{Run budget}\label{sec:budget}
-The totals quoted in the main text decompose as follows. Phase diagram: $16$ cells $\times$ $12$ seeds $=192$. Window sweep: $7$ lengths $\times$ $4$ couplings $\times$ $2$ colours $\times$ $20$ seeds $=1{,}120$. Calibration: $3$ couplings $\times$ $2$ colours $\times$ $20$ seeds $=120$ cells, each scoring $400$ tests, i.e.\ $2{,}400$ null tests. Variants: $16$ cells $\times$ $8$ seeds $=128$. Channel responses: $16$ cells $\times$ $12$ seeds $=192$. Scale check at $N\!=\!10$: $6$ cells $\times$ $12$ seeds $=72$. Unseen-coupling check: $10$ cells $\times$ $12$ seeds $=120$. Sum $=1{,}944$ synthetic runs. Outside the released generator (Sec.~\ref{sec:gen}): seven variants, $16+16+16+16+8+8+8=88$ cells $\times$ $12$ seeds $=1{,}056$; series length, $2$ lengths $\times$ $16$ cells $\times$ $12$ seeds $=384$; together $1{,}440$ runs, and the multiplicity check of Sec.~\ref{sec:bh} re-decides the $192$ phase-diagram series without new runs. Real data: $12$ Danube windows plus $17$ windows $\times$ $6$ protocol settings on the AQI network $=114$ windows.
+The totals quoted in the main text decompose as follows. Phase diagram: $16$ cells $\times$ $12$ seeds $=192$. Window sweep: $7$ lengths $\times$ $4$ couplings $\times$ $2$ colors $\times$ $20$ seeds $=1{,}120$. Calibration: $3$ couplings $\times$ $2$ colors $\times$ $20$ seeds $=120$ cells, each scoring $400$ tests, i.e.\ $2{,}400$ null tests. Variants: $16$ cells $\times$ $8$ seeds $=128$. Channel responses: $16$ cells $\times$ $12$ seeds $=192$. Scale check at $N\!=\!10$: $6$ cells $\times$ $12$ seeds $=72$. Unseen-coupling check: $10$ cells $\times$ $12$ seeds $=120$. Sum $=1{,}944$ synthetic runs. Outside the released generator (Sec.~\ref{sec:gen}): seven variants, $16+16+16+16+8+8+8=88$ cells $\times$ $12$ seeds $=1{,}056$; series length, $2$ lengths $\times$ $16$ cells $\times$ $12$ seeds $=384$; together $1{,}440$ runs, and the multiplicity check of Sec.~\ref{sec:bh} re-decides the $192$ phase-diagram series without new runs. Real data: $12$ Danube windows plus $17$ windows $\times$ $6$ protocol settings on the AQI network $=114$ windows.
 
 \subsection{The non-reproducible default}
 The colored-noise component is drawn through a library call that, left at its
@@ -171,7 +171,7 @@ seeds; positive entries are cells where the spectral branch leads. $L\!=\!5000$,
 stride $1$; the effective number of independent windows $L/l$ falls from $167$ at
 $l\!=\!30$ to $10$ at $l\!=\!500$. $C\!=\!0.4$ was added after the initial sweep,
 not before it: it is the cell nearest the crossing, and its sign flips across windows in both noise
-colours. The seed block is the twenty-seed one of Table~\ref{tab:univar}, not the
+colors. The seed block is the twenty-seed one of Table~\ref{tab:univar}, not the
 twelve of the main text's Table~1, so a cell can differ from the phase diagram by up
 to $0.018$.}
 \label{tab:lwin}
@@ -258,7 +258,7 @@ under white noise and $84$--$121$ under colored noise. The main text quotes the
 first at $C\!=\!0.05$, because there both shifts are measured on the same edges;
 the second is a range over the grid, and the two are not interchangeable.
 
-Neither is a pooling artefact, which is the one place we depart from a literal
+Neither is a pooling artifact, which is the one place we depart from a literal
 reading of the request to report the ratio over realizations with an interval. At
 $C\!=\!0.05$ under white noise the intercept shift is positive on all $66$ edges
 and in all twelve realizations, whose means range from $0.052$ to $0.333$; that
@@ -294,7 +294,7 @@ slope-only test therefore misread it in opposite directions---the first overstat
 what the target side sees, the second understates what the source side says.
 
 \emph{Adding the intercept does not remove the boundary, but it is not free.} If the
-boundary were an artefact of testing the slope, the joint test would close it; it
+boundary were an artifact of testing the slope, the joint test would close it; it
 does not, since every spectral column that leads at $C\!=\!0.5$ sits far below the
 time-domain branch at $C\!\le\!0.2$. What the column does show is a price. At
 $C\!\le\!0.3$ the joint test lies below the intercept-only column in six of eight
@@ -490,12 +490,12 @@ F1. The $C\!=\!0.4$ colored cell is the one the rule gets right for the wrong
 reason: $\mathrm{det}_S\!=\!0.225$ clears the cut by a hair and the spectral
 branch is ahead by $0.010$.
 
-Grouping the cells by noise colour is the one split this design admits that is not a
+Grouping the cells by noise color is the one split this design admits that is not a
 replay. With the threshold and both conditions frozen, the rule is right in seven of the
 eight white-noise cells and in all eight colored cells. The halves are independent
 draws from different regimes and neither was used to choose the cut, so the accuracy
 does not depend on the cells the rule was read from. What the split cannot rule out is
-the reverse direction: the rule was derived with both colours in view, and a
+the reverse direction: the rule was derived with both colors in view, and a
 pre-registered version would have had to be written before the phase diagram existed.
 We state the limitation because the alternative---quoting $15/16$ as if it were an
 out-of-sample score---is the reading the main text is at pains to avoid.
@@ -653,7 +653,7 @@ mean & 0.306 & 0.261 & 0.437 & 0.384 & 0.604 & 0.638 & & \\
 \label{sec:aqi36}
 
 The river chain of the previous section fixes the truth graph by construction: seven
-edges, density $0.16$. A network on which the reference graph is itself a modelling
+edges, density $0.16$. A network on which the reference graph is itself a modeling
 choice tests something the chain cannot, namely whether a conclusion drawn about the two
 branches survives that choice.
 
@@ -929,7 +929,7 @@ g(x_i(t-\tau))]$ with $g(x)\!=\!\mathrm{sgn}(x)|x|$ as released (``mult'');
 unit-free (``multU'');
 (iii)~lag $\tau\!=\!10$, the lag order of the VAR;
 (iv)~$\tau\!=\!20$, beyond it;
-(v)~a coloured component twice as strong, $\sbb\!=\!2$;
+(v)~a colored component twice as strong, $\sbb\!=\!2$;
 (vi)~a steeper noise exponent $\beta\!=\!3$ in place of $2$;
 (vii)~per-variable exponents $\beta\!\in\!\{1,2\}$ in place of one shared value
 (``betamix'').
@@ -966,14 +966,14 @@ betamix & mixed $\beta$ & --- & 0.45 & 8/8 \\
 \textbf{Multiplicative coupling.} With the raw multiplicative form the crossing
 moves to $0.27$ under white noise, and under colored noise the spectral branch
 leads in all eight cells, so the boundary has moved below the grid. That is the
-direction the channel argument predicts, and it is not an artefact of scale: the raw
+direction the channel argument predicts, and it is not an artifact of scale: the raw
 form is strongly amplifying under colored noise (a factor $1+Cx_i$ compounds along a
 causal chain; the largest series standard deviation on the grid is $7\times10^{13}$),
 while the unit-scaled form, with amplitudes bounded, gives crossings $0.35$ (white)
 and $0.30$ (colored), both below $0.41$ and $0.39$.
 
 \textbf{Longer lags.} With $\tau\!=\!10$, at the lag order of the VAR, the colored
-crossing sits at $0.44$ against $0.39$, and under white noise the spectral branch
+crossing sits at $0.43$ against $0.39$, and under white noise the spectral branch
 leads in all eight cells: the time-domain branch loses the lead it has at
 $\tau\!=\!5$. With $\tau\!=\!20$, beyond the order, no crossing is resolved: the
 time-domain test reaches the added copy only through the lags it models, its F1
