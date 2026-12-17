@@ -673,7 +673,7 @@ a per-column positive rescaling, and on this data the p-values move by at most
 $2.0\times10^{-7}$ while the decision masks agree exactly ($968/968$ and $397/397$).
 
 \textbf{Reference graphs.}
-Station coordinates ship with the data. We link each station to its $k$ nearest neighbours
+Station coordinates ship with the data. We link each station to its $k$ nearest neighbors
 by haversine distance, symmetrise, and drop self-loops; $k\!=\!1,\dots,12$ spans densities
 $0.040$ to $0.495$ (50 to 624 directed edges). Every other setting is the published one:
 $L\!=\!500$, maximum lag $10$, $l\!=\!50$, stride $1$, per-test level $0.05$. The year
@@ -1126,8 +1126,8 @@ chain      & truth graph: chain, 4 edges & 0.47 & 0.34 & 14/16\\
 
 \noindent\textbf{Non-stationarity} (first five rows of Table~\ref{tab:r3var}). A
 coupling switched on at $t\!=\!L/2$ leaves the first half of the record free of any
-effect: the crossing moves from 0.41/0.39 to 0.59/0.44, to the right in both colours,
-and the gate is right in all 16 cells. Switched off at $t\!=\!L/2$ the picture is
+effect: the crossing moves from 0.41/0.39 to 0.59/0.44, to the right in both colors,
+and the gate is right in all 16 cells. Switched off at $t\!=\!L/2$, the picture is
 asymmetric: under white noise $\Delta\mathrm{F1}$ stays negative at every coupling
 (from $-0.86$ at $C\!=\!0.2$ to $-0.01$ at $C\!=\!0.6$), so the spectral branch never
 catches up, while under colored noise the crossing moves to 0.89; the gate is right in
@@ -1135,7 +1135,7 @@ catches up, while under colored noise the crossing moves to 0.89; the gate is ri
 and of two standard deviations per variable shifts the crossing by at most 0.03 (to
 0.41/0.37 and 0.42/0.39): the trend changes the height of the curves, not where they
 cross. A unit-root component of one standard deviation removes the crossing
-altogether: the time-domain branch leads at every coupling in both colours
+altogether: the time-domain branch leads at every coupling in both colors
 ($\Delta\mathrm{F1}$ from $-0.82$ to $-0.005$ under white noise, from $-0.13$ to
 $-0.04$ under colored noise); the gate is right in 14 of 16 cells (8/8 colored, 6/8
 white).
@@ -1162,8 +1162,8 @@ root at 0.998 --- the decay the reference OU has at $dt/\tau_c$ --- and one at 0
 gives crossings 0.41 (white) and 0.46 (colored) and a gate right in 14 of 16 cells.
 The second is spectrum-first: each variable is white noise plus a random-phase series
 whose amplitudes are $f^{-\beta/2}$, with no recursion; it gives 0.54 and 0.41 and a
-gate right in 15 of 16. The crossing is therefore not an artefact of how the OU is
-discretised.
+gate right in 15 of 16. The crossing is therefore not an artifact of how the OU is
+discretized.
 
 \noindent\textbf{Topology} (rows ring, chain). The reference truth graph is a random
 upper-triangular DAG of expected density $0.25$. Fixing it as a directed ring of five
@@ -1174,7 +1174,7 @@ same density; the crossing moves by at most 0.08.
 \begin{table}[htbp]
 \centering
 \caption{The coupling grid extended at both ends. $C\!\in\!\{0.02,1.5,2.0\}$ are the
-three new couplings (twelve seeds each, both colours); the $C\!=\!0.05$ and $1.0$
+three new couplings (twelve seeds each, both colors); the $C\!=\!0.05$ and $1.0$
 rows repeat the reference cells for orientation. Mean F1 of the two branches and
 $\Delta\mathrm{F1}$ (spectral minus time).}
 \label{tab:r3cext}
@@ -1233,7 +1233,7 @@ ring & 1 & 0.6 & 0.135 & 0.460 & 0.725 & 0.138 & S & yes\\
 \end{tabular}
 \end{table}
 
-\noindent\textbf{Dimension} (Table~\ref{tab:r3n20}). The cut is not an artefact of
+\noindent\textbf{Dimension} (Table~\ref{tab:r3n20}). The cut is not an artifact of
 $N\!=\!5$: at $N\!=\!10$ the rule is right in all six cells of its check
 (Sec.~\ref{sec:s5}). At $N\!=\!20$ it is not. On the random DAG the crossing is
 0.38/0.36 and on the ring it is not resolved under white noise (0.24 under colored
@@ -1269,7 +1269,7 @@ $C$ & $\Delta$F1 (12$\to$40) & $p$ (12$\to$40) & $\Delta$F1 (12$\to$40) & $p$ (1
 
 \noindent\textbf{Seed block} (Table~\ref{tab:r3dense}). The four cells nearest the
 crossing were re-run to 40 seeds. The crossing moves from 0.411 to 0.423 (white) and
-from 0.394 to 0.427 (colored); the colour difference is $-0.004$ with 95\% interval
+from 0.394 to 0.427 (colored); the color difference is $-0.004$ with 95\% interval
 $[-0.048,0.059]$ (12 seeds: $+0.02$, $[-0.03,0.08]$), and the gate is right in 3/4
 (white) and 3/4 (colored) of these cells, against 3/4 and 4/4 at 12 seeds: the
 colored $C\!=\!0.4$ cell, $\Delta\mathrm{F1}\!=\!+0.010$ on 12 seeds, turns to $-0.045$
@@ -1282,7 +1282,7 @@ unchanged, and every cell that was significant stays so (the colored $C\!=\!0.3$
 cell, at $p\!=\!0.052$ on 12 seeds, becomes significant at $p\!=\!0.0026$; the two
 $C\!=\!0.4$ cells remain unresolved). The 12-seed numbers are what Table~II of the
 main text reports and what the rest of the paper uses; the denser block confirms the
-boundary and the colour difference, not the size of the lead, and the difference is
+boundary and the color difference, not the size of the lead, and the difference is
 flagged here rather than absorbed.
 
 \section{Multiplicity, continued: the calibration grid and the river windows}
@@ -1301,7 +1301,7 @@ against $0.25$).
 \noindent\textbf{Calibration grid.} At $C\!=\!0$ (coupling off) under colored noise the
 time-domain branch rejects $0.305$ of the $20$ ordered pairs at the nominal
 $\alpha\!=\!0.001$. BH at $q\!=\!0.001$ rejects $0.280$: the 305-fold inflation is not
-a multiplicity artefact, and the correction does not remove it, because what is wrong
+a multiplicity artifact, and the correction does not remove it, because what is wrong
 is the level of each $p$-value, not how many are tested. At $\alpha\!=\!0.05$ the same
 cell moves from $0.6225$ to $0.5525$; under white noise BH takes $0.0550$ to $0.0025$.
 For the spectral branch at $C\!=\!0$ under colored noise the per-test rate at
@@ -1384,7 +1384,7 @@ windows at $k\!=\!1$ (density 0.040) and 0 of 17 at $k\!\ge\!10$ (density $\ge$
 
 \begin{table}[H]
 \centering
-\caption{The gate replayed on the 17 AQI-36 windows, $k$ nearest neighbours as the
+\caption{The gate replayed on the 17 AQI-36 windows, $k$ nearest neighbors as the
 reference graph, $\alpha\!=\!0.05$. $\mathrm{det}$ of both branches is constant
 across $k$ (0.827 time, 0.408 spectral; $1/N\!=\!0.0278$). ``$\sigma$ wins'' counts
 windows in which the spectral branch has the higher $F_1$; ``gate right'' counts
@@ -1417,7 +1417,7 @@ presupposes a sparse graph whose density is of order $1/N$ and a branch that is 
 below it. On AQI at $N\!=\!36$ the prior is vacuous, and a rule that then reads only
 the sign of $\mathrm{det}_T-\mathrm{det}_S$ cannot tell an over-linking time branch
 from a better one. The gate is not applied to AQI in the paper; the replay is reported
-because it delimits in numbers the regime in which the rule is defined.
+because it delimits, in numbers, the regime in which the rule is defined.
 
 \begin{thebibliography}{9}
 \footnotesize
