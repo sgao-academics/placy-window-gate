@@ -518,6 +518,50 @@ check("Sec. S14 AQI spectral pick in 17 windows (k=1)",
 check("Sec. S14 AQI spectral pick in 17 windows (k=12)",
       float(k12["use_s_windows"]), 17.0, 0.0)
 
+# e8_stride.json: the stride sweep (Sec. S15)
+sr = L("e8_stride.jsonl")
+SSTR = [1, 5, 10, 25, 50]
+
+
+def _s_mean(C, sb, key):
+    return float(np.mean([r[key] for r in sr if r["C"] == C and r["sb"] == sb]))
+
+
+def _s_diag(sb, k):
+    return float(np.mean([r["diag"][k] for r in sr if r["C"] == 0.0 and r["sb"] == sb]))
+
+
+check("Sec. S15 white a=0.05 spectral s=1", _s_mean(0.0, 0.0, "p_det_1_0.05"), 0.0325, 0.0006)
+check("Sec. S15 white a=0.05 spectral s=50", _s_mean(0.0, 0.0, "p_det_50_0.05"), 0.09, 0.0006)
+check("Sec. S15 colored a=0.05 spectral s=1", _s_mean(0.0, 1.0, "p_det_1_0.05"), 0.095, 0.0006)
+check("Sec. S15 colored a=0.05 spectral s=50", _s_mean(0.0, 1.0, "p_det_50_0.05"), 0.0875, 0.0006)
+check("Sec. S15 colored a=0.001 spectral s=1", _s_mean(0.0, 1.0, "p_det_1_0.001"), 0.005, 0.0006)
+check("Sec. S15 colored a=0.001 spectral s=50", _s_mean(0.0, 1.0, "p_det_50_0.001"), 0.0125, 0.0006)
+check("Sec. S15 white a=0.001 spectral s=50", _s_mean(0.0, 0.0, "p_det_50_0.001"), 0.01, 0.0006)
+check("Sec. S15 colored a=0.001 time domain", _s_mean(0.0, 1.0, "g_det_0.001"), 0.305, 0.0006)
+for sb, r1, de, ne in ((0.0, 0.68, 5.2, 953), (1.0, 0.58, 3.8, 1300)):
+    check(f"Sec. S15 rho1 sb={sb}", _s_diag(sb, "rho1"), r1, 0.005)
+    check(f"Sec. S15 DE ar1 sb={sb}", _s_diag(sb, "de_ar1"), de, 0.05)
+    check(f"Sec. S15 n_eff ar1 sb={sb}", _s_diag(sb, "n_eff_ar1"), ne, 0.5)
+for sb, de, ne in ((0.0, 13.8, 356), (1.0, 8.8, 567)):
+    check(f"Sec. S15 DE bartlett sb={sb}", _s_diag(sb, "de_bartlett"), de, 0.05)
+    check(f"Sec. S15 n_eff bartlett sb={sb}", _s_diag(sb, "n_eff_bartlett"), ne, 0.5)
+for sb, de, ne in ((0.0, 17.9, 276), (1.0, 10.7, 475)):
+    check(f"Sec. S15 DE truncated sb={sb}", _s_diag(sb, "de_pos"), de, 0.05)
+    check(f"Sec. S15 n_eff truncated sb={sb}", _s_diag(sb, "n_eff_pos"), ne, 0.5)
+for sb, kp in ((0.0, 50), (1.0, 36)):
+    check(f"Sec. S15 k_pos sb={sb}", _s_diag(sb, "k_pos"), kp, 0.5)
+for sb, d1, d5, d10 in ((0.0, 0.305, 0.165, 0.0575), (1.0, 0.2375, 0.16, 0.1175)):
+    check(f"Sec. S15 C=0.5 det s=1 sb={sb}", _s_mean(0.5, sb, "p_det_1_0.05"), d1, 0.0006)
+    check(f"Sec. S15 C=0.5 det s=5 sb={sb}", _s_mean(0.5, sb, "p_det_5_0.05"), d5, 0.0006)
+    check(f"Sec. S15 C=0.5 det s=10 sb={sb}", _s_mean(0.5, sb, "p_det_10_0.05"), d10, 0.0006)
+for sb, a1, a5, a10 in ((0.0, 0.996, 0.879, 0.545), (1.0, 0.835, 0.64, 0.517)):
+    check(f"Sec. S15 C=0.5 AUC s=1 sb={sb}", _s_mean(0.5, sb, "p_auc_1"), a1, 0.0006)
+    check(f"Sec. S15 C=0.5 AUC s=5 sb={sb}", _s_mean(0.5, sb, "p_auc_5"), a5, 0.0006)
+    check(f"Sec. S15 C=0.5 AUC s=10 sb={sb}", _s_mean(0.5, sb, "p_auc_10"), a10, 0.0006)
+for C, sb, g in ((0.2, 0.0, 1.0), (0.2, 1.0, 0.989), (0.5, 0.0, 1.0), (0.5, 1.0, 0.989)):
+    check(f"Sec. S15 time-domain AUC C={C} sb={sb}", _s_mean(C, sb, "auc_g"), g, 0.0006)
+
 # ---------------------------------------------------------------- report
 npass = sum(1 for *_, ok in rows_out if ok)
 print(f"\n{'result':>7}  {'computed':>10} {'printed':>10} {'tol':>8}  check")

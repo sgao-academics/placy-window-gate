@@ -36,7 +36,8 @@ the three text--code discrepancies and the two injection mechanisms they separat
 full phase diagram with specificity and sensitivity alongside F1, the window-length
 sweep, the per-edge channel responses with the five-statistic comparison, a univariate
 baseline that separates the channel from the estimation budget, the eight-level
-calibration grid, the gate's per-cell and per-window logs including its accuracy split
+calibration grid and a stride sweep of it that measures what the window overlap does
+to the level, the gate's per-cell and per-window logs including its accuracy split
 by noise color, the $N\!=\!10$ replication, the stage-by-stage equivalence check of the re-expressed tests, a phase diagram outside the released generator and one under Benjamini--Hochberg control, a note on the related literature we read
 but did not adopt, and a second real network of 36 air-quality stations on which the
 reference graph is swept: there the $F_1$ ranking of the two branches reverses, while
@@ -1433,6 +1434,152 @@ below it. On AQI at $N\!=\!36$ the prior is vacuous, and a rule that then reads 
 the sign of $\mathrm{det}_T-\mathrm{det}_S$ cannot tell an over-linking time branch
 from a better one. The gate is not applied to AQI in the paper; the replay is reported
 because it delimits, in numbers, the regime in which the rule is defined.
+
+\section{Stride sweep: what the overlap does to the level}
+\label{sec:s15}
+
+Sec.~II-C of the main text takes $L/l\!=\!100$ as the effective sample size of
+the window trajectories, a design effect of about $50$. Two things were left
+unmeasured there: how far that bound sits from the measured one, and whether the
+overlap is what the realized false-positive rate answers to. Both are measured here
+on the calibration grid of Sec.~\ref{sec:s4} ($C\!\in\!\{0,0.2,0.5\}$,
+$\sbb\!\in\!\{0,1\}$, seeds 0--19): the spectral branch is re-run at five strides
+$s\!\in\!\{1,5,10,25,50\}$, i.e. from $n_w\!=\!4951$ windows down to the $100$ that
+do not overlap at all ($n_w\!=\!\lfloor(L-l)/s\rfloor\!+\!1$ for $L\!=\!5000$,
+$l\!=\!50$). The time-domain branch reads no windows and is carried along as a
+reference. At $s\!=\!1$ the spectral column reproduces Table~\ref{tab:calib} to the
+last digit, so the sweep starts from the grid the paper reports.
+
+\noindent\textbf{The level does not move.} At $C\!=\!0$ every rejection is false, so the
+change of the rate as the overlap is removed is the effect of the overlap on the
+level (Table~\ref{tab:stride}). Under white noise the non-overlapping run is the
+most liberal of the five at every level: at $\alpha\!=\!0.05$ the rate runs $0.0325$
+($s\!=\!1$), $0.0500$, $0.0575$, $0.0850$, $0.0900$ ($s\!=\!50$), and at
+$\alpha\!=\!0.001$ the two ends are $0.0000$ and $0.0100$. Under colored noise the
+sweep crosses it---$0.0950$, $0.0600$, $0.0725$, $0.0825$, $0.0875$ at
+$\alpha\!=\!0.05$---but both ends stay far above nominal, and at $\alpha\!=\!0.001$
+the two ends are $0.0050$ and $0.0125$, the worst of the five. In no cell is
+$s\!=\!50$ the best calibrated stride, and at the two tightest levels it is the
+worst in both colors: with a hundred windows the $\chi^2$ approximation the Wald
+statistic rests on is itself poorer, as it must be. Whatever inflation the spectral
+branch shows under colored noise, the overlap is not what produces it: the column
+beside it, the time-domain branch that reads no windows at all, is the one that
+reaches $0.3050$ at $\alpha\!=\!0.001$.
+
+\noindent\textbf{The bound is on the safe side.} At $C\!=\!0$, $s\!=\!1$, the
+autocorrelation of the window slope series, averaged over the five variables, starts
+at $\rho_1\!=\!0.68$ ($\sbb\!=\!0$) and $0.58$ ($\sbb\!=\!1$) and decays slowly: the
+averaged profile is essentially zero from lag $45$ under white noise, and still
+positive at the last of the $79$ lags computed under colored noise. Three readings
+of the design effect follow (Table~\ref{tab:strideac}):
+$(1\!+\!\rho_1)/(1\!-\!\rho_1)$ gives $5.2$ and $3.8$, effective counts of $953$ and
+$1300$; a Bartlett sum over $50$ lags gives $13.8$ and $8.8$, $356$ and $567$;
+truncated where $\rho_k$ first turns non-positive it gives $17.9$ and $10.7$, $276$
+and $475$. All six sit above the $100$ that $L/l$ gives, by factors of $2.8$ to $13$:
+the design effect of about $50$ quoted in Sec.~II-C is the worst case, so the text
+claims less independence than the series shows.
+
+\noindent\textbf{What the overlap buys.} At $C\!=\!0.5$, the strongest coupling on the
+grid, the detection of the spectral branch at $\alpha\!=\!0.05$ is $0.3050$ at
+$s\!=\!1$, $0.1650$ at $s\!=\!5$ and $0.0575$ at $s\!=\!10$ under white noise, the
+AUC of its ranking $0.996$, $0.879$, $0.545$; under colored noise $0.2375$,
+$0.1600$, $0.1175$ with $0.835$, $0.640$, $0.517$ (Table~\ref{tab:stridepow}). Past
+$s\!=\!10$ the AUC lies between $0.46$ and $0.56$ in every cell. The detectability
+is therefore carried by the dense trajectory: a stride large enough to remove the
+overlap removes the signal long before it would repair the level. The time-domain
+branch, which has no stride, keeps an AUC of $1.000$ and $0.989$ on these cells and
+is the branch the boundary passes the decision to below $C^{\ast}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Realized false-positive rate at $C\!=\!0$ (coupling off) as the overlap is
+removed, over all 20 ordered pairs. ``time'': time-domain branch, which reads no
+windows; the remaining columns: spectral branch at stride $s$, with $n_w=4951$,
+$991$, $496$, $199$, $100$ windows. 20 seeds $\times$ 20 pairs $=$ 400 tests per
+cell.}
+\label{tab:stride}
+\small
+\begin{tabular}{c c c cccc c}
+\toprule
+$\sbb$ & $\alpha$ & time & $s\!=\!1$ & $s\!=\!5$ & $s\!=\!10$ & $s\!=\!25$ & $s\!=\!50$\\
+\midrule
+0 & 0.001 & 0.0025 & 0.0000 & 0.0000 & 0.0025 & 0.0025 & 0.0100\\
+0 & 0.002 & 0.0025 & 0.0000 & 0.0050 & 0.0075 & 0.0050 & 0.0125\\
+0 & 0.005 & 0.0025 & 0.0000 & 0.0050 & 0.0100 & 0.0150 & 0.0275\\
+0 & 0.01 & 0.0075 & 0.0050 & 0.0125 & 0.0150 & 0.0200 & 0.0425\\
+0 & 0.02 & 0.0225 & 0.0125 & 0.0150 & 0.0225 & 0.0275 & 0.0575\\
+0 & 0.05 & 0.0550 & 0.0325 & 0.0500 & 0.0575 & 0.0850 & 0.0900\\
+0 & 0.1 & 0.1075 & 0.0900 & 0.1150 & 0.1050 & 0.1175 & 0.1500\\
+0 & 0.2 & 0.1950 & 0.2000 & 0.2225 & 0.2025 & 0.2175 & 0.2525\\
+\midrule
+1 & 0.001 & 0.3050 & 0.0050 & 0.0000 & 0.0050 & 0.0025 & 0.0125\\
+1 & 0.002 & 0.3475 & 0.0075 & 0.0050 & 0.0075 & 0.0125 & 0.0200\\
+1 & 0.005 & 0.4000 & 0.0225 & 0.0100 & 0.0100 & 0.0250 & 0.0250\\
+1 & 0.01 & 0.4675 & 0.0350 & 0.0150 & 0.0250 & 0.0400 & 0.0375\\
+1 & 0.02 & 0.5200 & 0.0425 & 0.0200 & 0.0375 & 0.0625 & 0.0575\\
+1 & 0.05 & 0.6225 & 0.0950 & 0.0600 & 0.0725 & 0.0825 & 0.0875\\
+1 & 0.1 & 0.7100 & 0.1475 & 0.1200 & 0.1175 & 0.1400 & 0.1475\\
+1 & 0.2 & 0.7975 & 0.2475 & 0.2150 & 0.1950 & 0.2350 & 0.2400\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Autocorrelation of the window slope series at $C\!=\!0$, $s\!=\!1$, averaged
+over the five variables and 20 seeds, and the design effect it implies under three
+readings: AR(1) $(1\!+\!\rho_1)/(1\!-\!\rho_1)$, a Bartlett sum over 50 lags, and a
+sum truncated where $\rho_k$ first turns non-positive (at lag $k_+$).
+$n_{\mathrm{eff}}=4951/\mathrm{DE}$. The analytic count of Sec.~II-C is
+$L/l\!=\!100$, DE $50$.}
+\label{tab:strideac}
+\small
+\begin{tabular}{c ccc c cc c cc c}
+\toprule
+& & & & \multicolumn{2}{c}{AR(1)} & \multicolumn{2}{c}{Bartlett} & \multicolumn{3}{c}{truncated}\\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-11}
+$\sbb$ & $\rho_1$ & $\rho_2$ & $\rho_5$ & DE & $n_{\mathrm{eff}}$ & DE & $n_{\mathrm{eff}}$ & DE & $k_+$ & $n_{\mathrm{eff}}$\\
+\midrule
+0 & 0.68 & 0.61 & 0.45 & 5.2 & 953 & 13.8 & 356 & 17.9 & 50 & 276\\
+1 & 0.58 & 0.49 & 0.31 & 3.8 & 1300 & 8.8 & 567 & 10.7 & 36 & 475\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Detection at $\alpha\!=\!0.05$ and AUC of the $-p$-value ranking of the
+spectral branch at the two signal levels, by stride. 20 seeds per cell; the AUC of
+the time-domain branch is repeated in its five columns because it has no stride.}
+\label{tab:stridepow}
+\small
+\begin{tabular}{c c ccccc}
+\toprule
+& & \multicolumn{5}{c}{stride $s$}\\
+\cmidrule(lr){3-7}
+$C$ & $\sbb$ & $1$ & $5$ & $10$ & $25$ & $50$\\
+\midrule
+& & \multicolumn{5}{c}{detection at $\alpha\!=\!0.05$}\\
+0.2 & 0 & 0.0600 & 0.0450 & 0.0575 & 0.0575 & 0.0875\\
+0.2 & 1 & 0.1050 & 0.0850 & 0.0900 & 0.0850 & 0.0875\\
+0.5 & 0 & 0.3050 & 0.1650 & 0.0575 & 0.0775 & 0.1075\\
+0.5 & 1 & 0.2375 & 0.1600 & 0.1175 & 0.0775 & 0.1300\\
+\midrule
+& & \multicolumn{5}{c}{AUC, spectral}\\
+0.2 & 0 & 0.530 & 0.517 & 0.512 & 0.473 & 0.501\\
+0.2 & 1 & 0.609 & 0.504 & 0.449 & 0.457 & 0.512\\
+0.5 & 0 & 0.996 & 0.879 & 0.545 & 0.495 & 0.492\\
+0.5 & 1 & 0.835 & 0.640 & 0.517 & 0.514 & 0.564\\
+\midrule
+& & \multicolumn{5}{c}{AUC, time domain (no stride)}\\
+0.2 & 0 & 1.000 & 1.000 & 1.000 & 1.000 & 1.000\\
+0.2 & 1 & 0.989 & 0.989 & 0.989 & 0.989 & 0.989\\
+0.5 & 0 & 1.000 & 1.000 & 1.000 & 1.000 & 1.000\\
+0.5 & 1 & 0.989 & 0.989 & 0.989 & 0.989 & 0.989\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 
 \begin{thebibliography}{9}
 \footnotesize

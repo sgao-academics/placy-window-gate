@@ -17,8 +17,9 @@ real network of 36 air-quality stations with its reference graph swept, the gene
 variants (S10), the Benjamini--Hochberg control (S11), the design probes — non-stationary
 records, non-linear sources, a second generator family, topology, the N=20 check, the
 40-seed refit (S12) — multiplicity on the calibration grid and the river windows (S13),
-the gate replayed on the air-quality network (S14), and notes on the related work that
-did not fit in the paper.
+the gate replayed on the air-quality network (S14), the stride sweep of the calibration
+grid that measures what the window overlap does to the level (S15), and notes on the
+related work that did not fit in the paper.
 
 Everything the paper reports can be recomputed from the records in `results/`:
 
@@ -28,7 +29,7 @@ python tools/check_numbers.py
 
 The script recomputes each printed number from the per-seed records and diffs it
 against the value in the manuscript, one line per number. It exits non-zero if any
-check fails. The current manuscript and supplement pass 236/236.
+check fails. The current manuscript and supplement pass 276/276.
 
 The implementation claim in Section III can be repeated on your own machine:
 
@@ -53,6 +54,7 @@ experiments/        the run drivers and the shared libraries
   run_channel.py      channel analysis, four statistics     -> supplement S3
   run_response.py     per-edge intercept/slope response     -> Fig. 2(c), supp. S3
   run_fpr.py          calibration grid                      -> Fig. 3(a), supp. S4
+  run_stride_calibration.py  the same grid at strides 1..50 -> supp. S15, Tables S24-S26
   run_equiv.py        p-value reimplementation vs reference -> supp. S9, Table S15
   run_bh.py           BH-controlled phase diagram, 192 seeds  -> supp. S11, Table S17
   run_gen.py          seven generator variants, 1,056 runs    -> supp. S10, Table S16
@@ -133,6 +135,7 @@ python analysis/analyze_selector.py        # gate evaluation, Table 1
 python experiments/run_channel.py          # four test statistics
 python experiments/run_response.py         # per-edge channel responses
 python experiments/run_fpr.py              # calibration grid
+python experiments/run_stride_calibration.py   # the same grid at strides 1..50 (supp. S15)
 python experiments/run_nscaling.py         # N = 10 check, 2 seeds
 python experiments/run_nscaling_ext.py     # N = 10 check, 12 seeds (the paper's count)
 python experiments/run_response_ext.py     # channel response over 12 realizations
