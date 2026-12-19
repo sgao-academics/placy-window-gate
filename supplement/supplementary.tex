@@ -268,7 +268,7 @@ Neither is a pooling artifact, which is the one place we depart from a literal
 reading of the request to report the ratio over realizations with an interval. At
 $C\!=\!0.05$ under white noise the intercept shift is positive on all $66$ edges
 and in all twelve realizations, whose means range from $0.052$ to $0.333$; that
-range is the spread of the numerator and it is printed in Table~\ref{tab:resp}. A
+range is the spread of the numerator, and it is printed in Table~\ref{tab:resp}. A
 per-edge ratio interval is not reported because $\Delta\lambda$ changes sign across
 edges, so the ratio has no finite spread to bound: over these $66$ edges it ranges
 from $4$ to $1.0\times10^{4}$. An interval on that quantity would describe the tail
@@ -319,7 +319,7 @@ leads by $0.10$ to $0.15$. What changes between columns is the height of the cur
 the location of the crossing. One cell resists ordering: at $C\!=\!0.3$ under white
 noise the released statistic averages $0.41$ against $0.59$ for the slope-only column,
 the spread over the eight seeds is $0.33$ and $0.24$, and one seed drives it to $0$.
-That ranking is not resolved and we do not build on it.
+That ranking is not resolved, and we do not build on it.
 
 \begin{table}[htbp]
 \centering
@@ -669,7 +669,7 @@ Thirty-six air-quality monitoring stations in Beijing, hourly PM$_{2.5}$ for one
 (8{,}759 steps), from the release accompanying ST-MVL \cite{yi2016stmvl}, the
 imputation benchmark whose masked split the original study cites as AirQuality. Of the entries, $13.25\%$ are missing and
 are filled by linear interpolation in time with edge holding; each station is then
-z-scored. Standardisation is a no-op for this test: the VAR Wald statistic is invariant to
+z-scored. Standardization is a no-op for this test: the VAR Wald statistic is invariant to
 a per-column positive rescaling, and on this data the p-values move by at most
 $2.0\times10^{-7}$ while the decision masks agree exactly ($968/968$ and $397/397$).
 
@@ -719,7 +719,7 @@ z-score, $L\!=\!1000$       & 11 & 0.457 & $+0.024$ & 8/8\\
 
 \textbf{The signature does not reverse.}
 Table~\ref{tab:aqisig} and Fig.~\ref{fig:aqisweep}b report specificity and detection rate
-for the two branches. The ordering is the one the calibration experiment predicted and it
+for the two branches. The ordering is the one the calibration experiment predicted, and it
 holds in all $252$ cells of the sweep ($21$ configurations $\times$ $12$ densities: the twelve
 settings of Tables~\ref{tab:aqiflip}--\ref{tab:aqisig} and the nine missing-data arms
 described below): the spectral branch detects less and
@@ -910,7 +910,7 @@ Stage & This paper & Check against the release \\
 Generator & \texttt{oup\_det}: the released arithmetic, one explicit state per variable
 & bit-identical at $\sbb\!=\!0$ (max $|\Delta|\!=\!0$), \texttt{verify\_det.py} \\
 Features, Secs.~IV--VI & \texttt{fft\_with\_fit} called unchanged (per-window
-\texttt{curve\_fit}) & none needed: the released function \\
+\texttt{curve\_fit}) & none needed: the released function as published \\
 Features, Sec.~IV-B; Table~S3 (Sec.~S2) & stacked windows, closed form
 (\texttt{featlib.extract}) & $9\times10^{-8}$; $0.016$ vs $3.9$~s ($241\times$; timing below) \\
 Decision, Secs.~IV, VI, VI-C & \texttt{granger}, \texttt{PLACy} unchanged, threshold
