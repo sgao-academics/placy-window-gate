@@ -6,7 +6,7 @@ Run from anywhere:
 
 The paper states that stacking the windows and solving the normal equations once
 returns the same slope and intercept as the reference's per-window ``curve_fit`` call,
-to within 1e-7, in a fraction of the time (240x at N=5, L=5000, l=50, one core, median of five runs on the machine used for the paper). This script reproduces both halves of that claim on the caller's
+to within 1e-7, in a fraction of the time (241x at N=5, L=5000, l=50, one core, median of five runs on the machine used for the paper). This script reproduces both halves of that claim on the caller's
 hardware and prints the machine it ran on, because the speed ratio is hardware
 dependent while the agreement is not. Both paths are timed three times and the median
 is reported, since a single run of the reference varies by a few percent.
@@ -82,7 +82,7 @@ def main():
 
     ok = d_lam < 1e-6 and d_a < 1e-6
     print("\nagreement within 1e-6:", "PASS" if ok else "FAIL")
-    print("note: the speedup is hardware dependent; the paper reports 240x on one")
+    print("note: the speedup is hardware dependent; the paper reports 241x on one")
     print("      core of an AMD Ryzen 9 with the versions listed above, where the")
     print("      reference takes 3.9 s and the closed-form pass 0.016 s.")
     return 0 if ok else 1

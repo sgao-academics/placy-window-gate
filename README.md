@@ -41,7 +41,7 @@ It times the reference's per-window `curve_fit` against the closed-form solve in
 `experiments/featlib.py` on the same series, reports the largest disagreement in the
 slope and intercept, and prints the machine it ran on. The agreement is a property of
 the arithmetic and reproduces everywhere; the speed ratio is hardware dependent, and
-the paper quotes 240x on one core of the machine used for the experiments.
+the paper quotes 241x on one core of the machine used for the experiments.
 
 ## Layout
 
