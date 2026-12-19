@@ -40,7 +40,7 @@ It times the reference's per-window `curve_fit` against the closed-form solve in
 `experiments/featlib.py` on the same series, reports the largest disagreement in the
 slope and intercept, and prints the machine it ran on. The agreement is a property of
 the arithmetic and reproduces everywhere; the speed ratio is hardware dependent, and
-the paper quotes 250x on one core of the machine used for the experiments.
+the paper quotes 240x on one core of the machine used for the experiments.
 
 ## Layout
 
@@ -49,7 +49,7 @@ paths.py            path resolution, no absolute paths anywhere
 experiments/        the run drivers and the shared libraries
   oup_det.py          the reference generator with the colored draw seeded
   verify_det.py       asserts oup_det == release at sigma_b=0, and determinism
-  run_selector.py     phase diagram + gate candidates      -> Table II, supplement S2/S5
+  run_selector.py     phase diagram + gate candidates      -> Table 1, supplement S2/S5
   run_channel.py      channel analysis, four statistics     -> supplement S3
   run_response.py     per-edge intercept/slope response     -> Fig. 2(c), supp. S3
   run_fpr.py          calibration grid                      -> Fig. 3(a), supp. S4
@@ -129,7 +129,7 @@ The order below is the order of the paper's sections.
 python experiments/verify_det.py           # generator: seeded copy vs release
 python experiments/run_selector.py         # phase diagram, Table I
 python analysis/analyze_phase.py           # paired tests and the bootstrap C*
-python analysis/analyze_selector.py        # gate evaluation, Table II
+python analysis/analyze_selector.py        # gate evaluation, Table 1
 python experiments/run_channel.py          # four test statistics
 python experiments/run_response.py         # per-edge channel responses
 python experiments/run_fpr.py              # calibration grid
